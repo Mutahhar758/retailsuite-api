@@ -1,5 +1,7 @@
+using Retailer.Application.Common.Interfaces;
 using Retailer.Application.Legacy.Common;
 using Retailer.Application.Legacy.Sales;
+using Retailer.Application.Legacy.VoucherAttachments;
 using Retailer.Infrastructure.Common.Extensions;
 using Retailer.Infrastructure.Auth.Permissions;
 using Retailer.Shared.Authorization;
@@ -8,11 +10,14 @@ namespace Retailer.Host.Controllers.Legacy;
 
 public class SalesController : VersionNeutralApiController
 {
+    private const string VType = "SL";
     private readonly ISaleService _saleService;
+    private readonly IVoucherAttachmentService _attachmentService;
 
-    public SalesController(ISaleService saleService)
+    public SalesController(ISaleService saleService, IVoucherAttachmentService attachmentService)
     {
         _saleService = saleService;
+        _attachmentService = attachmentService;
     }
 
     [HttpGet]
@@ -99,6 +104,7 @@ public class SalesController : VersionNeutralApiController
     public async Task<HttpResponseDto<string>> DeleteAsync(string voucherNo, CancellationToken cancellationToken)
     {
         await _saleService.DeleteAsync(voucherNo, cancellationToken);
+        await _attachmentService.DeleteAllAttachmentsAsync(VType, voucherNo, cancellationToken);
         return "Sale deleted.".ToInformationResponse("Sale deleted.");
     }
 
@@ -109,5 +115,51 @@ public class SalesController : VersionNeutralApiController
     {
         await _saleService.DeleteLineAsync(voucherNo, seq, cancellationToken);
         return "Sale line deleted.".ToInformationResponse("Sale line deleted.");
+    }
+
+    [HttpPost("attachments/presigned-upload-url")]
+    [MustHavePermission(new[] { AppAction.Create, AppAction.Update }, AppResource.Sales)]
+    [OpenApiOperation("Generate pre-signed upload URL for sale attachment.", "")]
+    public async Task<HttpResponseDto<PresignedUploadUrlResponse?>> GetAttachmentUploadUrlAsync(
+        [FromQuery] string fileName,
+        CancellationToken cancellationToken)
+    {
+        var response = await _attachmentService.GetUploadUrlAsync(VType, fileName, cancellationToken);
+        return response.ToInformationResponse();
+    }
+
+    [HttpGet("{voucherNo}/attachments")]
+    [MustHavePermission(AppAction.View, AppResource.Sales)]
+    [OpenApiOperation("Get attachments for a sale voucher.", "")]
+    public async Task<HttpResponseDto<List<VoucherAttachmentDto>>> GetAttachmentsAsync(
+        string voucherNo,
+        CancellationToken cancellationToken)
+    {
+        var result = await _attachmentService.GetAttachmentsAsync(VType, voucherNo, cancellationToken);
+        return result.ToInformationResponse();
+    }
+
+    [HttpPost("{voucherNo}/attachments")]
+    [MustHavePermission(new[] { AppAction.Create, AppAction.Update }, AppResource.Sales)]
+    [OpenApiOperation("Attach a file to a sale voucher.", "")]
+    public async Task<HttpResponseDto<VoucherAttachmentDto>> AddAttachmentAsync(
+        string voucherNo,
+        VoucherAttachmentCreateRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await _attachmentService.AddAttachmentAsync(VType, voucherNo, request.MediaId, request.FileName, request.Description, cancellationToken);
+        return result.ToInformationResponse("Attachment added.");
+    }
+
+    [HttpDelete("{voucherNo}/attachments/{attachmentId:int}")]
+    [MustHavePermission(new[] { AppAction.Update, AppAction.Delete }, AppResource.Sales)]
+    [OpenApiOperation("Delete an attachment from a sale voucher.", "")]
+    public async Task<HttpResponseDto<string>> DeleteAttachmentAsync(
+        string voucherNo,
+        int attachmentId,
+        CancellationToken cancellationToken)
+    {
+        await _attachmentService.DeleteAttachmentAsync(VType, voucherNo, attachmentId, cancellationToken);
+        return "Attachment deleted.".ToInformationResponse("Attachment deleted.");
     }
 }

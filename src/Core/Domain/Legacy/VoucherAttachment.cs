@@ -3,10 +3,10 @@ using Retailer.Domain.Common.Contracts;
 
 namespace Retailer.Domain.Legacy;
 
-[Table("SaleSupplyAttachments")]
-public class SaleSupplyAttachment : AuditableEntity, IAggregateRoot
+[Table("VoucherAttachments")]
+public class VoucherAttachment : AuditableEntity, IAggregateRoot
 {
-    public string VType { get; set; } = "SP";
+    public string VType { get; set; } = default!;
     public string VNo { get; set; } = default!;
     public string MediaId { get; set; } = default!;
     public string? FileName { get; set; }

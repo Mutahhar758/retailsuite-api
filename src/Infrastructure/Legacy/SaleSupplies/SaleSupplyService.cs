@@ -23,7 +23,7 @@ internal class SaleSupplyService : ISaleSupplyService
     private readonly IRepository<ItemDetail> _itemRepository;
     private readonly IItemTransactionBalanceService _balanceService;
     private readonly ICurrentTenant _currentTenant;
-    private readonly IRepository<SaleSupplyAttachment> _saleSupplyAttachmentRepository;
+    private readonly IRepository<VoucherAttachment> _voucherAttachmentRepository;
     private readonly IMediaServiceClient _mediaServiceClient;
     private readonly IRepository<CustomerDetail> _customerDetailRepository;
     private readonly IRepository<ChartOfAccount> _chartOfAccountRepository;
@@ -37,7 +37,7 @@ internal class SaleSupplyService : ISaleSupplyService
         IRepository<ItemDetail> itemRepository,
         IItemTransactionBalanceService balanceService,
         ICurrentTenant currentTenant,
-        IRepository<SaleSupplyAttachment> saleSupplyAttachmentRepository,
+        IRepository<VoucherAttachment> voucherAttachmentRepository,
         IMediaServiceClient mediaServiceClient,
         IRepository<CustomerDetail> customerDetailRepository,
         IRepository<ChartOfAccount> chartOfAccountRepository)
@@ -52,7 +52,7 @@ internal class SaleSupplyService : ISaleSupplyService
         _itemRepository = itemRepository;
         _balanceService = balanceService;
         _currentTenant = currentTenant;
-        _saleSupplyAttachmentRepository = saleSupplyAttachmentRepository;
+        _voucherAttachmentRepository = voucherAttachmentRepository;
         _mediaServiceClient = mediaServiceClient;
     }
 
@@ -257,14 +257,14 @@ internal class SaleSupplyService : ISaleSupplyService
 
         if (request.AttachmentMediaIds?.Count > 0)
         {
-            var existingMediaIds = await _saleSupplyAttachmentRepository.GetAll()
+            var existingMediaIds = await _voucherAttachmentRepository.GetAll()
                 .Where(x => x.VType == VType && x.VNo == voucherNo)
                 .Select(x => x.MediaId)
                 .ToListAsync(cancellationToken);
 
             foreach (var mediaId in request.AttachmentMediaIds.Where(m => !string.IsNullOrWhiteSpace(m)).Distinct().Except(existingMediaIds))
             {
-                await _saleSupplyAttachmentRepository.AddAsync(new SaleSupplyAttachment
+                await _voucherAttachmentRepository.AddAsync(new VoucherAttachment
                 {
                     VType = VType,
                     VNo = voucherNo,
@@ -378,14 +378,14 @@ internal class SaleSupplyService : ISaleSupplyService
 
         if (request.AttachmentMediaIds?.Count > 0)
         {
-            var existingMediaIds = await _saleSupplyAttachmentRepository.GetAll()
+            var existingMediaIds = await _voucherAttachmentRepository.GetAll()
                 .Where(x => x.VType == VType && x.VNo == voucherNo)
                 .Select(x => x.MediaId)
                 .ToListAsync(cancellationToken);
 
             foreach (var mediaId in request.AttachmentMediaIds.Where(m => !string.IsNullOrWhiteSpace(m)).Distinct().Except(existingMediaIds))
             {
-                await _saleSupplyAttachmentRepository.AddAsync(new SaleSupplyAttachment
+                await _voucherAttachmentRepository.AddAsync(new VoucherAttachment
                 {
                     VType = VType,
                     VNo = voucherNo,
@@ -867,7 +867,7 @@ internal class SaleSupplyService : ISaleSupplyService
 
     public async Task<List<SaleSupplyAttachmentDto>> GetAttachmentsAsync(string voucherNo, CancellationToken cancellationToken)
     {
-        var attachments = await _saleSupplyAttachmentRepository.GetAll().AsNoTracking()
+        var attachments = await _voucherAttachmentRepository.GetAll().AsNoTracking()
             .Where(a => a.VType == VType && a.VNo == voucherNo)
             .OrderByDescending(a => a.CreatedOn)
             .ToListAsync(cancellationToken);
@@ -912,7 +912,7 @@ internal class SaleSupplyService : ISaleSupplyService
         if (string.IsNullOrWhiteSpace(mediaId))
             throw new BadRequestException("Media ID is required.");
 
-        var attachment = new SaleSupplyAttachment
+        var attachment = new VoucherAttachment
         {
             VType = VType,
             VNo = voucherNo,
@@ -921,7 +921,7 @@ internal class SaleSupplyService : ISaleSupplyService
             Description = description
         };
 
-        await _saleSupplyAttachmentRepository.AddAsync(attachment, true);
+        await _voucherAttachmentRepository.AddAsync(attachment, true);
 
         var dto = new SaleSupplyAttachmentDto
         {
@@ -953,12 +953,12 @@ internal class SaleSupplyService : ISaleSupplyService
 
     public async Task DeleteAttachmentAsync(string voucherNo, int attachmentId, CancellationToken cancellationToken)
     {
-        var attachment = await _saleSupplyAttachmentRepository.GetAll()
+        var attachment = await _voucherAttachmentRepository.GetAll()
             .FirstOrDefaultAsync(x => x.VType == VType && x.VNo == voucherNo && x.Id == attachmentId, cancellationToken);
 
         if (attachment != null)
         {
-            await _saleSupplyAttachmentRepository.DeleteAsync(attachment, true);
+            await _voucherAttachmentRepository.DeleteAsync(attachment, true);
         }
     }
 }

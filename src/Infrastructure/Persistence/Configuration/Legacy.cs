@@ -663,9 +663,9 @@ public class SaleSupplyDetailConfig : IEntityTypeConfiguration<SaleSupplyDetail>
     }
 }
 
-public class SaleSupplyAttachmentConfig : IEntityTypeConfiguration<SaleSupplyAttachment>
+public class VoucherAttachmentConfig : IEntityTypeConfiguration<VoucherAttachment>
 {
-    public void Configure(EntityTypeBuilder<SaleSupplyAttachment> builder)
+    public void Configure(EntityTypeBuilder<VoucherAttachment> builder)
     {
         var mtBuilder = builder.IsMultiTenant();
         builder.Property(x => x.Id).ValueGeneratedOnAdd();
