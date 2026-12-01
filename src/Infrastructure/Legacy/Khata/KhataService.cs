@@ -15,19 +15,22 @@ internal class KhataService : IKhataService
     private readonly IRepository<CustomerDetail> _customerDetailRepository;
     private readonly IRepository<SupplierDetail> _supplierDetailRepository;
     private readonly IRepository<GlEntry> _glRepository;
+    private readonly IRepository<VoucherAttachment> _voucherAttachmentRepository;
 
     public KhataService(
         IRepository<ChartOfAccount> chartOfAccountRepository,
         IRepository<DefaultAccount> defaultAccountRepository,
         IRepository<CustomerDetail> customerDetailRepository,
         IRepository<SupplierDetail> supplierDetailRepository,
-        IRepository<GlEntry> glRepository)
+        IRepository<GlEntry> glRepository,
+        IRepository<VoucherAttachment> voucherAttachmentRepository)
     {
         _chartOfAccountRepository = chartOfAccountRepository;
         _defaultAccountRepository = defaultAccountRepository;
         _customerDetailRepository = customerDetailRepository;
         _supplierDetailRepository = supplierDetailRepository;
         _glRepository = glRepository;
+        _voucherAttachmentRepository = voucherAttachmentRepository;
     }
 
     public async Task<KhataSummaryResponse> GetPartiesAsync(string? partyType, string? search, CancellationToken cancellationToken)
@@ -113,7 +116,7 @@ internal class KhataService : IKhataService
             if (string.Equals(vType, "Op", StringComparison.OrdinalIgnoreCase))
                 return;
 
-            string txType = vType == "RV" ? "IN" : vType == "PV" ? "OUT" : "OTHER";
+            string txType = vType == "RV" ? "IN" : vType == "PV" ? "OUT" : vType == "JV" ? "TRANSFER" : "OTHER";
             if (!lastTxMap.TryGetValue(accId, out var existing)
                 || vDate > existing.Date
                 || (vDate == existing.Date && string.CompareOrdinal(voucherNo, existing.VoucherNo) > 0)
@@ -327,9 +330,10 @@ internal class KhataService : IKhataService
                 .Where(x => counterpartIds.Contains(x.Id))
                 .ToDictionaryAsync(x => x.Id, x => x.Title, cancellationToken);
 
-        // Detect multi-line RV / PV vouchers so Khata edit/delete preserves other lines safely
+        // Detect multi-line RV / PV / JV vouchers so Khata edit/delete preserves other lines safely
         var rvVoucherNos = rawEntries.Where(x => x.VType == "RV").Select(x => x.VoucherNo).Distinct().ToList();
         var pvVoucherNos = rawEntries.Where(x => x.VType == "PV").Select(x => x.VoucherNo).Distinct().ToList();
+        var jvVoucherNos = rawEntries.Where(x => x.VType == "JV").Select(x => x.VoucherNo).Distinct().ToList();
 
         var multiLineVouchers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -359,6 +363,42 @@ internal class KhataService : IKhataService
                 multiLineVouchers.Add($"PV-{v}");
         }
 
+        if (jvVoucherNos.Count > 0)
+        {
+            var jvMulti = await _glRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => x.VType == "JV" && jvVoucherNos.Contains(x.VoucherNo))
+                .GroupBy(x => x.VoucherNo)
+                .Where(g => g.Count() > 1)
+                .Select(g => g.Key)
+                .ToListAsync(cancellationToken);
+            foreach (var v in jvMulti)
+                multiLineVouchers.Add($"JV-{v}");
+        }
+
+        // Batch-load attachment counts for vouchers in this ledger
+        var allVoucherNos = rawEntries
+            .Select(x => x.VoucherNo)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .ToList();
+
+        var attachmentCountMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        if (allVoucherNos.Count > 0)
+        {
+            var attCounts = await _voucherAttachmentRepository.GetAll()
+                .AsNoTracking()
+                .Where(a => allVoucherNos.Contains(a.VNo))
+                .GroupBy(a => new { a.VType, a.VNo })
+                .Select(g => new { g.Key.VType, g.Key.VNo, Count = g.Count() })
+                .ToListAsync(cancellationToken);
+
+            foreach (var c in attCounts)
+            {
+                attachmentCountMap[$"{c.VType}-{c.VNo}"] = c.Count;
+            }
+        }
+
         decimal running = openingBalance;
         decimal totalIn = 0m;
         decimal totalOut = 0m;
@@ -377,7 +417,9 @@ internal class KhataService : IKhataService
                 ? t
                 : string.Empty;
 
-            bool isEditable = e.VType == "RV" || e.VType == "PV";
+            bool isEditable = e.VType == "RV" || e.VType == "PV" || e.VType == "JV";
+            var voucherKey = $"{e.VType}-{e.VoucherNo}";
+            attachmentCountMap.TryGetValue(voucherKey, out var attCount);
 
             entries.Add(new KhataLedgerEntryDto
             {
@@ -393,7 +435,8 @@ internal class KhataService : IKhataService
                 Cr = cr,
                 RunningBalance = running,
                 IsEditable = isEditable,
-                IsMultiLineVoucher = isEditable && multiLineVouchers.Contains($"{e.VType}-{e.VoucherNo}")
+                IsMultiLineVoucher = isEditable && multiLineVouchers.Contains(voucherKey),
+                AttachmentCount = attCount
             });
         }
 

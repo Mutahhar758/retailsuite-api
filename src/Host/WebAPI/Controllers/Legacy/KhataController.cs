@@ -15,7 +15,7 @@ public class KhataController : VersionNeutralApiController
     }
 
     [HttpGet("parties")]
-    [MustHavePermission(AppAction.View, AppResource.ReceiptVouchers, AppResource.PaymentVouchers, AppResource.AccountStatement)]
+    [MustHavePermission(AppAction.View, AppResource.ReceiptVouchers, AppResource.PaymentVouchers, AppResource.JournalVouchers, AppResource.AccountStatement)]
     [OpenApiOperation("Get Khata party list with balances and summary totals.", "")]
     public async Task<HttpResponseDto<KhataSummaryResponse>> GetPartiesAsync(
         [FromQuery] string? partyType,
@@ -27,7 +27,7 @@ public class KhataController : VersionNeutralApiController
     }
 
     [HttpGet("parties/{accountId}/ledger")]
-    [MustHavePermission(AppAction.View, AppResource.ReceiptVouchers, AppResource.PaymentVouchers, AppResource.AccountStatement)]
+    [MustHavePermission(AppAction.View, AppResource.ReceiptVouchers, AppResource.PaymentVouchers, AppResource.JournalVouchers, AppResource.AccountStatement)]
     [OpenApiOperation("Get chronological Khata ledger for a specific party.", "")]
     public async Task<HttpResponseDto<KhataLedgerResponse>> GetPartyLedgerAsync(
         string accountId,

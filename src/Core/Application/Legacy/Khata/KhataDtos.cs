@@ -36,6 +36,7 @@ public class KhataLedgerEntryDto
     public decimal RunningBalance { get; set; }
     public bool IsEditable { get; set; }
     public bool IsMultiLineVoucher { get; set; }
+    public int AttachmentCount { get; set; }
 }
 
 public class KhataLedgerResponse

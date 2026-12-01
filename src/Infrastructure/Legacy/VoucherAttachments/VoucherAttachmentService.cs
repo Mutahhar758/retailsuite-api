@@ -17,6 +17,7 @@ public class VoucherAttachmentService : IVoucherAttachmentService
         ["PU"] = "purchases",
         ["PV"] = "payments",
         ["RV"] = "receipts",
+        ["JV"] = "journals",
     };
 
     private readonly IRepository<VoucherAttachment> _attachmentRepository;
