@@ -14,4 +14,6 @@ public class SaleCreateRequest
     public List<PaymentRecordRequest>? Payments { get; set; }
     public string? OfflineVoucherNo { get; set; }
     public string? Counter { get; set; }
+    public string? SaleOrderVNo { get; set; }
+    public string? JobOrderVNo { get; set; }
 }

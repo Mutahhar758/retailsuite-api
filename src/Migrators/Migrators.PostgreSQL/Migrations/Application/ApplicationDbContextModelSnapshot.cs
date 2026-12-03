@@ -2465,6 +2465,466 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.HasAnnotation("Finbuckle:MultiTenant", true);
                 });
 
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrder", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateOnly?>("ActualDeliveryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("actual_delivery_date");
+
+                    b.Property<string>("ApprovedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("approved_by");
+
+                    b.Property<DateTime?>("ApprovedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("approved_on");
+
+                    b.Property<string>("AssignedToHrId")
+                        .HasColumnType("text")
+                        .HasColumnName("assigned_to_hr_id");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<string>("CurrentStage")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("current_stage");
+
+                    b.Property<string>("CustomerAccountId")
+                        .HasColumnType("text")
+                        .HasColumnName("customer_account_id");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deleted_on");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_modified_by");
+
+                    b.Property<DateTime?>("LastModifiedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("last_modified_on");
+
+                    b.Property<string>("Priority")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("priority");
+
+                    b.Property<int>("ProgressPercent")
+                        .HasColumnType("integer")
+                        .HasColumnName("progress_percent");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<string>("SaleOrderVNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("sale_order_v_no");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly?>("TargetDeliveryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("target_delivery_date");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("character varying(250)")
+                        .HasColumnName("title");
+
+                    b.Property<DateOnly>("VDate")
+                        .HasColumnType("date")
+                        .HasColumnName("v_date");
+
+                    b.Property<string>("VNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("v_no");
+
+                    b.Property<TimeOnly>("VTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("v_time");
+
+                    b.Property<string>("VType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("v_type");
+
+                    b.HasKey("Id", "TenantId")
+                        .HasName("ak_job_order_id_tenant_id");
+
+                    b.HasIndex("SaleOrderVNo")
+                        .HasDatabaseName("ix_job_order_sale_order_v_no");
+
+                    b.HasIndex("AssignedToHrId", "TenantId")
+                        .HasDatabaseName("ix_job_order_assigned_to_hr_id_tenant_id");
+
+                    b.HasIndex("CustomerAccountId", "TenantId")
+                        .HasDatabaseName("ix_job_order_customer_account_id_tenant_id");
+
+                    b.HasIndex("VType", "VNo", "TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_job_order_v_type_v_no")
+                        .HasFilter("deleted_on IS NULL");
+
+                    b.ToTable("JobOrder", "public");
+
+                    b.HasAnnotation("Finbuckle:MultiTenant", true);
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrderExpense", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deleted_on");
+
+                    b.Property<string>("ExpenseAccountId")
+                        .HasColumnType("text")
+                        .HasColumnName("expense_account_id");
+
+                    b.Property<int>("JobOrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("job_order_id");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_modified_by");
+
+                    b.Property<DateTime?>("LastModifiedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("last_modified_on");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("remarks");
+
+                    b.Property<int>("Seq")
+                        .HasColumnType("integer")
+                        .HasColumnName("seq");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("VoucherNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("voucher_no");
+
+                    b.HasKey("Id", "TenantId")
+                        .HasName("ak_job_order_expense_id_tenant_id");
+
+                    b.HasIndex("JobOrderId")
+                        .HasDatabaseName("ix_job_order_expense_job_order_id");
+
+                    b.HasIndex("ExpenseAccountId", "TenantId")
+                        .HasDatabaseName("ix_job_order_expense_expense_account_id_tenant_id");
+
+                    b.HasIndex("JobOrderId", "TenantId")
+                        .HasDatabaseName("ix_job_order_expense_job_order_id_tenant_id");
+
+                    b.ToTable("JobOrderExpense", "public");
+
+                    b.HasAnnotation("Finbuckle:MultiTenant", true);
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deleted_on");
+
+                    b.Property<decimal>("DeliveredQty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("delivered_qty");
+
+                    b.Property<decimal>("EstimatedCostRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("estimated_cost_rate");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("item_id");
+
+                    b.Property<int>("JobOrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("job_order_id");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_modified_by");
+
+                    b.Property<DateTime?>("LastModifiedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("last_modified_on");
+
+                    b.Property<decimal>("OrderedQty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("ordered_qty");
+
+                    b.Property<decimal>("ProcuredQty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("procured_qty");
+
+                    b.Property<decimal>("ReceivedQty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("received_qty");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("remarks");
+
+                    b.Property<decimal>("SaleRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("sale_rate");
+
+                    b.Property<int>("Seq")
+                        .HasColumnType("integer")
+                        .HasColumnName("seq");
+
+                    b.Property<string>("UnitId")
+                        .HasColumnType("text")
+                        .HasColumnName("unit_id");
+
+                    b.Property<string>("VNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("v_no");
+
+                    b.Property<string>("VType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("v_type");
+
+                    b.HasKey("Id", "TenantId")
+                        .HasName("ak_job_order_item_id_tenant_id");
+
+                    b.HasIndex("ItemId", "TenantId")
+                        .HasDatabaseName("ix_job_order_item_item_id_tenant_id");
+
+                    b.HasIndex("JobOrderId", "TenantId")
+                        .HasDatabaseName("ix_job_order_item_job_order_id_tenant_id");
+
+                    b.HasIndex("UnitId", "TenantId")
+                        .HasDatabaseName("ix_job_order_item_unit_id_tenant_id");
+
+                    b.HasIndex("VType", "VNo", "Seq", "TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_job_order_item_v_type_v_no_seq")
+                        .HasFilter("deleted_on IS NULL");
+
+                    b.ToTable("JobOrderItem", "public");
+
+                    b.HasAnnotation("Finbuckle:MultiTenant", true);
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrderProgressLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deleted_on");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("event_type");
+
+                    b.Property<int>("JobOrderId")
+                        .HasColumnType("integer")
+                        .HasColumnName("job_order_id");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_modified_by");
+
+                    b.Property<DateTime?>("LastModifiedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("last_modified_on");
+
+                    b.Property<string>("LinkedVNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("linked_v_no");
+
+                    b.Property<string>("LinkedVType")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("linked_v_type");
+
+                    b.Property<DateTime>("LogDate")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("log_date");
+
+                    b.Property<string>("LoggedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("logged_by");
+
+                    b.Property<int>("ProgressPercent")
+                        .HasColumnType("integer")
+                        .HasColumnName("progress_percent");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("stage");
+
+                    b.HasKey("Id", "TenantId")
+                        .HasName("ak_job_order_progress_log_id_tenant_id");
+
+                    b.HasIndex("JobOrderId")
+                        .HasDatabaseName("ix_job_order_progress_log_job_order_id");
+
+                    b.HasIndex("JobOrderId", "TenantId")
+                        .HasDatabaseName("ix_job_order_progress_log_job_order_id_tenant_id");
+
+                    b.ToTable("JobOrderProgressLog", "public");
+
+                    b.HasAnnotation("Finbuckle:MultiTenant", true);
+                });
+
             modelBuilder.Entity("Retailer.Domain.Legacy.KotOrder", b =>
                 {
                     b.Property<int>("Id")
@@ -3562,6 +4022,11 @@ namespace Migrators.PostgreSQL.Migrations.Application
                         .HasColumnType("text")
                         .HasColumnName("descr");
 
+                    b.Property<string>("JobOrderVNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("job_order_v_no");
+
                     b.Property<string>("LastModifiedBy")
                         .IsRequired()
                         .HasColumnType("text")
@@ -3574,6 +4039,11 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.Property<string>("NarrationId")
                         .HasColumnType("text")
                         .HasColumnName("narration_id");
+
+                    b.Property<string>("PurchaseOrderVNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("purchase_order_v_no");
 
                     b.Property<string>("SellerCnic")
                         .HasColumnType("text")
@@ -3604,6 +4074,12 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.HasKey("Id", "TenantId")
                         .HasName("ak_purchase_master_id_tenant_id");
 
+                    b.HasIndex("JobOrderVNo")
+                        .HasDatabaseName("ix_purchase_master_job_order_v_no");
+
+                    b.HasIndex("PurchaseOrderVNo")
+                        .HasDatabaseName("ix_purchase_master_purchase_order_v_no");
+
                     b.HasIndex("AccountId", "TenantId")
                         .HasDatabaseName("ix_purchase_master_account_id_tenant_id");
 
@@ -3616,6 +4092,306 @@ namespace Migrators.PostgreSQL.Migrations.Application
                         .HasFilter("deleted_on IS NULL");
 
                     b.ToTable("PurchaseMaster", "public");
+
+                    b.HasAnnotation("Finbuckle:MultiTenant", true);
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.PurchaseOrderDetail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("AddLess")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("add_less");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deleted_on");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_modified_by");
+
+                    b.Property<DateTime?>("LastModifiedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("last_modified_on");
+
+                    b.Property<decimal?>("Packing")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("packing");
+
+                    b.Property<int>("PurchaseOrderMasterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("purchase_order_master_id");
+
+                    b.Property<decimal>("Qty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("qty");
+
+                    b.Property<decimal?>("QtyInPack")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("qty_in_pack");
+
+                    b.Property<decimal>("Rate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("rate");
+
+                    b.Property<decimal>("ReceivedQty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("received_qty");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("remarks");
+
+                    b.Property<decimal?>("SecQty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("sec_qty");
+
+                    b.Property<decimal?>("SecRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("sec_rate");
+
+                    b.Property<string>("SecUnitId")
+                        .HasColumnType("text")
+                        .HasColumnName("sec_unit_id");
+
+                    b.Property<int>("Seq")
+                        .HasColumnType("integer")
+                        .HasColumnName("seq");
+
+                    b.Property<string>("UnitId")
+                        .HasColumnType("text")
+                        .HasColumnName("unit_id");
+
+                    b.Property<string>("VNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("v_no");
+
+                    b.Property<string>("VType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("v_type");
+
+                    b.HasKey("Id", "TenantId")
+                        .HasName("ak_purchase_order_detail_id_tenant_id");
+
+                    b.HasIndex("ItemId", "TenantId")
+                        .HasDatabaseName("ix_purchase_order_detail_item_id_tenant_id");
+
+                    b.HasIndex("PurchaseOrderMasterId", "TenantId")
+                        .HasDatabaseName("ix_purchase_order_detail_purchase_order_master_id_tenant_id");
+
+                    b.HasIndex("SecUnitId", "TenantId")
+                        .HasDatabaseName("ix_purchase_order_detail_sec_unit_id_tenant_id");
+
+                    b.HasIndex("UnitId", "TenantId")
+                        .HasDatabaseName("ix_purchase_order_detail_unit_id_tenant_id");
+
+                    b.HasIndex("VType", "VNo", "Seq", "TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_purchase_order_detail_v_type_v_no_seq")
+                        .HasFilter("deleted_on IS NULL");
+
+                    b.ToTable("PurchaseOrderDetail", "public");
+
+                    b.HasAnnotation("Finbuckle:MultiTenant", true);
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.PurchaseOrderMaster", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("AccountId")
+                        .HasColumnType("text")
+                        .HasColumnName("account_id");
+
+                    b.Property<decimal>("AdvanceAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("advance_amount");
+
+                    b.Property<string>("AdvanceVoucherNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("advance_voucher_no");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("ApprovedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("approved_by");
+
+                    b.Property<DateTime?>("ApprovedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("approved_on");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deleted_on");
+
+                    b.Property<string>("Descr")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("descr");
+
+                    b.Property<decimal>("Discount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("discount");
+
+                    b.Property<DateOnly?>("ExpectedDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expected_date");
+
+                    b.Property<string>("JobOrderVNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("job_order_v_no");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_modified_by");
+
+                    b.Property<DateTime?>("LastModifiedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("last_modified_on");
+
+                    b.Property<string>("NarrationId")
+                        .HasColumnType("text")
+                        .HasColumnName("narration_id");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("net_amount");
+
+                    b.Property<string>("ReferenceNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reference_no");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly>("VDate")
+                        .HasColumnType("date")
+                        .HasColumnName("v_date");
+
+                    b.Property<string>("VNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("v_no");
+
+                    b.Property<TimeOnly>("VTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("v_time");
+
+                    b.Property<string>("VType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("v_type");
+
+                    b.HasKey("Id", "TenantId")
+                        .HasName("ak_purchase_order_master_id_tenant_id");
+
+                    b.HasIndex("JobOrderVNo")
+                        .HasDatabaseName("ix_purchase_order_master_job_order_v_no");
+
+                    b.HasIndex("AccountId", "TenantId")
+                        .HasDatabaseName("ix_purchase_order_master_account_id_tenant_id");
+
+                    b.HasIndex("NarrationId", "TenantId")
+                        .HasDatabaseName("ix_purchase_order_master_narration_id_tenant_id");
+
+                    b.HasIndex("VType", "VNo", "TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_purchase_order_master_v_type_v_no")
+                        .HasFilter("deleted_on IS NULL");
+
+                    b.ToTable("PurchaseOrderMaster", "public");
 
                     b.HasAnnotation("Finbuckle:MultiTenant", true);
                 });
@@ -4519,6 +5295,11 @@ namespace Migrators.PostgreSQL.Migrations.Application
                         .HasColumnType("numeric")
                         .HasColumnName("discount");
 
+                    b.Property<string>("JobOrderVNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("job_order_v_no");
+
                     b.Property<string>("LastModifiedBy")
                         .IsRequired()
                         .HasColumnType("text")
@@ -4535,6 +5316,11 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.Property<decimal?>("NetAmount")
                         .HasColumnType("numeric")
                         .HasColumnName("net_amount");
+
+                    b.Property<string>("SaleOrderVNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("sale_order_v_no");
 
                     b.Property<DateOnly>("VDate")
                         .HasColumnType("date")
@@ -4557,6 +5343,12 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.HasKey("Id", "TenantId")
                         .HasName("ak_sale_master_id_tenant_id");
 
+                    b.HasIndex("JobOrderVNo")
+                        .HasDatabaseName("ix_sale_master_job_order_v_no");
+
+                    b.HasIndex("SaleOrderVNo")
+                        .HasDatabaseName("ix_sale_master_sale_order_v_no");
+
                     b.HasIndex("AccountId", "TenantId")
                         .HasDatabaseName("ix_sale_master_account_id_tenant_id");
 
@@ -4569,6 +5361,303 @@ namespace Migrators.PostgreSQL.Migrations.Application
                         .HasFilter("deleted_on IS NULL");
 
                     b.ToTable("SaleMaster", "public");
+
+                    b.HasAnnotation("Finbuckle:MultiTenant", true);
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.SaleOrderDetail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("Carriage")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("carriage");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deleted_on");
+
+                    b.Property<decimal>("Discount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("discount");
+
+                    b.Property<decimal>("FulfilledQty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("fulfilled_qty");
+
+                    b.Property<decimal>("GrossRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("gross_rate");
+
+                    b.Property<string>("ItemId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("item_id");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_modified_by");
+
+                    b.Property<DateTime?>("LastModifiedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("last_modified_on");
+
+                    b.Property<decimal?>("Packing")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("packing");
+
+                    b.Property<decimal>("Qty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("qty");
+
+                    b.Property<decimal?>("QtyInPack")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("qty_in_pack");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("remarks");
+
+                    b.Property<int>("SaleOrderMasterId")
+                        .HasColumnType("integer")
+                        .HasColumnName("sale_order_master_id");
+
+                    b.Property<decimal?>("SecQty")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("sec_qty");
+
+                    b.Property<decimal?>("SecRate")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("sec_rate");
+
+                    b.Property<string>("SecUnitId")
+                        .HasColumnType("text")
+                        .HasColumnName("sec_unit_id");
+
+                    b.Property<int>("Seq")
+                        .HasColumnType("integer")
+                        .HasColumnName("seq");
+
+                    b.Property<string>("UnitId")
+                        .HasColumnType("text")
+                        .HasColumnName("unit_id");
+
+                    b.Property<string>("VNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("v_no");
+
+                    b.Property<string>("VType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("v_type");
+
+                    b.HasKey("Id", "TenantId")
+                        .HasName("ak_sale_order_detail_id_tenant_id");
+
+                    b.HasIndex("ItemId", "TenantId")
+                        .HasDatabaseName("ix_sale_order_detail_item_id_tenant_id");
+
+                    b.HasIndex("SaleOrderMasterId", "TenantId")
+                        .HasDatabaseName("ix_sale_order_detail_sale_order_master_id_tenant_id");
+
+                    b.HasIndex("SecUnitId", "TenantId")
+                        .HasDatabaseName("ix_sale_order_detail_sec_unit_id_tenant_id");
+
+                    b.HasIndex("UnitId", "TenantId")
+                        .HasDatabaseName("ix_sale_order_detail_unit_id_tenant_id");
+
+                    b.HasIndex("VType", "VNo", "Seq", "TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sale_order_detail_v_type_v_no_seq")
+                        .HasFilter("deleted_on IS NULL");
+
+                    b.ToTable("SaleOrderDetail", "public");
+
+                    b.HasAnnotation("Finbuckle:MultiTenant", true);
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.SaleOrderMaster", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("TenantId")
+                        .HasColumnType("text")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("AccountId")
+                        .HasColumnType("text")
+                        .HasColumnName("account_id");
+
+                    b.Property<decimal>("AdvanceAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("advance_amount");
+
+                    b.Property<string>("AdvanceVoucherNo")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("advance_voucher_no");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("ApprovedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("approved_by");
+
+                    b.Property<DateTime?>("ApprovedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("approved_on");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("created_on");
+
+                    b.Property<string>("DeletedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<DateTime?>("DeletedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("deleted_on");
+
+                    b.Property<string>("Descr")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("descr");
+
+                    b.Property<decimal>("Discount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("discount");
+
+                    b.Property<DateOnly?>("ExpectedDeliveryDate")
+                        .HasColumnType("date")
+                        .HasColumnName("expected_delivery_date");
+
+                    b.Property<string>("LastModifiedBy")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_modified_by");
+
+                    b.Property<DateTime?>("LastModifiedOn")
+                        .HasColumnType("timestamp without time zone")
+                        .HasColumnName("last_modified_on");
+
+                    b.Property<string>("NarrationId")
+                        .HasColumnType("text")
+                        .HasColumnName("narration_id");
+
+                    b.Property<decimal>("NetAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("net_amount");
+
+                    b.Property<string>("ReferenceNo")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reference_no");
+
+                    b.Property<string>("Remarks")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("remarks");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("status");
+
+                    b.Property<DateOnly>("VDate")
+                        .HasColumnType("date")
+                        .HasColumnName("v_date");
+
+                    b.Property<string>("VNo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("v_no");
+
+                    b.Property<TimeOnly>("VTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("v_time");
+
+                    b.Property<string>("VType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("v_type");
+
+                    b.HasKey("Id", "TenantId")
+                        .HasName("ak_sale_order_master_id_tenant_id");
+
+                    b.HasIndex("AccountId", "TenantId")
+                        .HasDatabaseName("ix_sale_order_master_account_id_tenant_id");
+
+                    b.HasIndex("NarrationId", "TenantId")
+                        .HasDatabaseName("ix_sale_order_master_narration_id_tenant_id");
+
+                    b.HasIndex("VType", "VNo", "TenantId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_sale_order_master_v_type_v_no")
+                        .HasFilter("deleted_on IS NULL");
+
+                    b.ToTable("SaleOrderMaster", "public");
 
                     b.HasAnnotation("Finbuckle:MultiTenant", true);
                 });
@@ -7727,6 +8816,86 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.Navigation("Unit");
                 });
 
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrder", b =>
+                {
+                    b.HasOne("Retailer.Domain.Legacy.HrInfo", "AssignedTo")
+                        .WithMany()
+                        .HasForeignKey("AssignedToHrId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_job_order_hr_info_assigned_to_hr_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.ChartOfAccount", "CustomerAccount")
+                        .WithMany()
+                        .HasForeignKey("CustomerAccountId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_job_order_chart_of_account_customer_account_id_tenant_id");
+
+                    b.Navigation("AssignedTo");
+
+                    b.Navigation("CustomerAccount");
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrderExpense", b =>
+                {
+                    b.HasOne("Retailer.Domain.Legacy.ChartOfAccount", "ExpenseAccount")
+                        .WithMany()
+                        .HasForeignKey("ExpenseAccountId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_job_order_expense_chart_of_account_expense_account_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.JobOrder", "JobOrder")
+                        .WithMany("Expenses")
+                        .HasForeignKey("JobOrderId", "TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_order_expense_job_order_job_order_id_tenant_id");
+
+                    b.Navigation("ExpenseAccount");
+
+                    b.Navigation("JobOrder");
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrderItem", b =>
+                {
+                    b.HasOne("Retailer.Domain.Legacy.ItemDetail", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_order_item_item_detail_item_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.JobOrder", "JobOrder")
+                        .WithMany("Details")
+                        .HasForeignKey("JobOrderId", "TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_order_item_job_order_job_order_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.Unit", "Unit")
+                        .WithMany()
+                        .HasForeignKey("UnitId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_job_order_item_units_unit_id_tenant_id");
+
+                    b.Navigation("Item");
+
+                    b.Navigation("JobOrder");
+
+                    b.Navigation("Unit");
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrderProgressLog", b =>
+                {
+                    b.HasOne("Retailer.Domain.Legacy.JobOrder", "JobOrder")
+                        .WithMany("ProgressLogs")
+                        .HasForeignKey("JobOrderId", "TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_order_progress_log_job_order_job_order_id_tenant_id");
+
+                    b.Navigation("JobOrder");
+                });
+
             modelBuilder.Entity("Retailer.Domain.Legacy.KotOrder", b =>
                 {
                     b.HasOne("Retailer.Domain.Legacy.DiningTable", "Table")
@@ -7925,6 +9094,62 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.Navigation("Narration");
                 });
 
+            modelBuilder.Entity("Retailer.Domain.Legacy.PurchaseOrderDetail", b =>
+                {
+                    b.HasOne("Retailer.Domain.Legacy.ItemDetail", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_purchase_order_detail_item_detail_item_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.PurchaseOrderMaster", "PurchaseOrderMaster")
+                        .WithMany("Details")
+                        .HasForeignKey("PurchaseOrderMasterId", "TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_purchase_order_detail_purchase_order_master_purchase_order_mast");
+
+                    b.HasOne("Retailer.Domain.Legacy.Unit", "SecUnit")
+                        .WithMany()
+                        .HasForeignKey("SecUnitId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_purchase_order_detail_units_sec_unit_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.Unit", "Unit")
+                        .WithMany()
+                        .HasForeignKey("UnitId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_purchase_order_detail_units_unit_id_tenant_id");
+
+                    b.Navigation("Item");
+
+                    b.Navigation("PurchaseOrderMaster");
+
+                    b.Navigation("SecUnit");
+
+                    b.Navigation("Unit");
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.PurchaseOrderMaster", b =>
+                {
+                    b.HasOne("Retailer.Domain.Legacy.ChartOfAccount", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_purchase_order_master_chart_of_account_account_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.Narration", "Narration")
+                        .WithMany()
+                        .HasForeignKey("NarrationId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_purchase_order_master_narration_narration_id_tenant_id");
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Narration");
+                });
+
             modelBuilder.Entity("Retailer.Domain.Legacy.PurchasePayment", b =>
                 {
                     b.HasOne("Retailer.Domain.Legacy.ChartOfAccount", "Account")
@@ -8108,6 +9333,62 @@ namespace Migrators.PostgreSQL.Migrations.Application
                         .HasForeignKey("NarrationId", "TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("fk_sale_master_narration_narration_id_tenant_id");
+
+                    b.Navigation("Account");
+
+                    b.Navigation("Narration");
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.SaleOrderDetail", b =>
+                {
+                    b.HasOne("Retailer.Domain.Legacy.ItemDetail", "Item")
+                        .WithMany()
+                        .HasForeignKey("ItemId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_sale_order_detail_item_detail_item_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.SaleOrderMaster", "SaleOrderMaster")
+                        .WithMany("Details")
+                        .HasForeignKey("SaleOrderMasterId", "TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_sale_order_detail_sale_order_master_sale_order_master_id_tenant");
+
+                    b.HasOne("Retailer.Domain.Legacy.Unit", "SecUnit")
+                        .WithMany()
+                        .HasForeignKey("SecUnitId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_sale_order_detail_units_sec_unit_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.Unit", "Unit")
+                        .WithMany()
+                        .HasForeignKey("UnitId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_sale_order_detail_units_unit_id_tenant_id");
+
+                    b.Navigation("Item");
+
+                    b.Navigation("SaleOrderMaster");
+
+                    b.Navigation("SecUnit");
+
+                    b.Navigation("Unit");
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.SaleOrderMaster", b =>
+                {
+                    b.HasOne("Retailer.Domain.Legacy.ChartOfAccount", "Account")
+                        .WithMany()
+                        .HasForeignKey("AccountId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_sale_order_master_chart_of_account_account_id_tenant_id");
+
+                    b.HasOne("Retailer.Domain.Legacy.Narration", "Narration")
+                        .WithMany()
+                        .HasForeignKey("NarrationId", "TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_sale_order_master_narration_narration_id_tenant_id");
 
                     b.Navigation("Account");
 
@@ -8564,6 +9845,15 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.Navigation("OutFifoMappings");
                 });
 
+            modelBuilder.Entity("Retailer.Domain.Legacy.JobOrder", b =>
+                {
+                    b.Navigation("Details");
+
+                    b.Navigation("Expenses");
+
+                    b.Navigation("ProgressLogs");
+                });
+
             modelBuilder.Entity("Retailer.Domain.Legacy.KotOrder", b =>
                 {
                     b.Navigation("Details");
@@ -8598,6 +9888,11 @@ namespace Migrators.PostgreSQL.Migrations.Application
                     b.Navigation("Details");
                 });
 
+            modelBuilder.Entity("Retailer.Domain.Legacy.PurchaseOrderMaster", b =>
+                {
+                    b.Navigation("Details");
+                });
+
             modelBuilder.Entity("Retailer.Domain.Legacy.PurchaseRetMaster", b =>
                 {
                     b.Navigation("Details");
@@ -8611,6 +9906,11 @@ namespace Migrators.PostgreSQL.Migrations.Application
                 });
 
             modelBuilder.Entity("Retailer.Domain.Legacy.SaleMaster", b =>
+                {
+                    b.Navigation("Details");
+                });
+
+            modelBuilder.Entity("Retailer.Domain.Legacy.SaleOrderMaster", b =>
                 {
                     b.Navigation("Details");
                 });

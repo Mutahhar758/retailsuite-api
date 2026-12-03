@@ -350,6 +350,11 @@ public class PurchaseMasterConfig : IEntityTypeConfiguration<PurchaseMaster>
             .WithMany(x => x.PurchaseMasters)
             .HasForeignKey(x => x.NarrationId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(x => x.PurchaseOrderVNo).HasMaxLength(50);
+        builder.Property(x => x.JobOrderVNo).HasMaxLength(50);
+        builder.HasIndex(x => x.PurchaseOrderVNo);
+        builder.HasIndex(x => x.JobOrderVNo);
     }
 }
 
@@ -462,6 +467,11 @@ public class SaleMasterConfig : IEntityTypeConfiguration<SaleMaster>
             .WithMany(x => x.SaleMasters)
             .HasForeignKey(x => x.NarrationId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Property(x => x.SaleOrderVNo).HasMaxLength(50);
+        builder.Property(x => x.JobOrderVNo).HasMaxLength(50);
+        builder.HasIndex(x => x.SaleOrderVNo);
+        builder.HasIndex(x => x.JobOrderVNo);
     }
 }
 
@@ -1219,6 +1229,281 @@ public class ProductionDetailConfig : IEntityTypeConfiguration<ProductionDetail>
         builder.HasOne(x => x.Unit)
             .WithMany()
             .HasForeignKey(x => x.UnitId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class SaleOrderMasterConfig : IEntityTypeConfiguration<SaleOrderMaster>
+{
+    public void Configure(EntityTypeBuilder<SaleOrderMaster> builder)
+    {
+        var mtBuilder = builder.IsMultiTenant();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.VType).HasMaxLength(10).IsRequired();
+        builder.Property(x => x.VNo).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.ReferenceNo).HasMaxLength(100);
+        builder.Property(x => x.Descr).HasMaxLength(500);
+        builder.Property(x => x.AdvanceVoucherNo).HasMaxLength(50);
+        builder.Property(x => x.ApprovedBy).HasMaxLength(256);
+        builder.Property(x => x.Remarks).HasMaxLength(1000);
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(30);
+        builder.Property(x => x.Amount).HasPrecision(18, 4);
+        builder.Property(x => x.Discount).HasPrecision(18, 4);
+        builder.Property(x => x.NetAmount).HasPrecision(18, 4);
+        builder.Property(x => x.AdvanceAmount).HasPrecision(18, 4);
+
+        builder.HasIndex(x => new { x.VType, x.VNo }).IsUnique().HasSoftDeleteFilter();
+        mtBuilder.AdjustUniqueIndexes();
+
+        builder.HasOne(x => x.Account)
+            .WithMany()
+            .HasForeignKey(x => x.AccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Narration)
+            .WithMany()
+            .HasForeignKey(x => x.NarrationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Details)
+            .WithOne(x => x.SaleOrderMaster)
+            .HasForeignKey(x => x.SaleOrderMasterId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class SaleOrderDetailConfig : IEntityTypeConfiguration<SaleOrderDetail>
+{
+    public void Configure(EntityTypeBuilder<SaleOrderDetail> builder)
+    {
+        var mtBuilder = builder.IsMultiTenant();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.VType).HasMaxLength(10).IsRequired();
+        builder.Property(x => x.VNo).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.ItemId).IsRequired();
+        builder.Property(x => x.QtyInPack).HasPrecision(18, 4);
+        builder.Property(x => x.Packing).HasPrecision(18, 4);
+        builder.Property(x => x.Qty).HasPrecision(18, 4);
+        builder.Property(x => x.FulfilledQty).HasPrecision(18, 4);
+        builder.Property(x => x.GrossRate).HasPrecision(18, 4);
+        builder.Property(x => x.Discount).HasPrecision(18, 4);
+        builder.Property(x => x.Carriage).HasPrecision(18, 4);
+        builder.Property(x => x.Amount).HasPrecision(18, 4);
+        builder.Property(x => x.SecQty).HasPrecision(18, 4);
+        builder.Property(x => x.SecRate).HasPrecision(18, 4);
+        builder.Property(x => x.Remarks).HasMaxLength(500);
+
+        builder.HasIndex(x => new { x.VType, x.VNo, x.Seq }).IsUnique().HasSoftDeleteFilter();
+        mtBuilder.AdjustUniqueIndexes();
+
+        builder.HasOne(x => x.Item)
+            .WithMany()
+            .HasForeignKey(x => x.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Unit)
+            .WithMany()
+            .HasForeignKey(x => x.UnitId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.SecUnit)
+            .WithMany()
+            .HasForeignKey(x => x.SecUnitId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class PurchaseOrderMasterConfig : IEntityTypeConfiguration<PurchaseOrderMaster>
+{
+    public void Configure(EntityTypeBuilder<PurchaseOrderMaster> builder)
+    {
+        var mtBuilder = builder.IsMultiTenant();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.VType).HasMaxLength(10).IsRequired();
+        builder.Property(x => x.VNo).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.ReferenceNo).HasMaxLength(100);
+        builder.Property(x => x.JobOrderVNo).HasMaxLength(50);
+        builder.Property(x => x.Descr).HasMaxLength(500);
+        builder.Property(x => x.AdvanceVoucherNo).HasMaxLength(50);
+        builder.Property(x => x.ApprovedBy).HasMaxLength(256);
+        builder.Property(x => x.Remarks).HasMaxLength(1000);
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(30);
+        builder.Property(x => x.Amount).HasPrecision(18, 4);
+        builder.Property(x => x.Discount).HasPrecision(18, 4);
+        builder.Property(x => x.NetAmount).HasPrecision(18, 4);
+        builder.Property(x => x.AdvanceAmount).HasPrecision(18, 4);
+
+        builder.HasIndex(x => new { x.VType, x.VNo }).IsUnique().HasSoftDeleteFilter();
+        builder.HasIndex(x => x.JobOrderVNo);
+        mtBuilder.AdjustUniqueIndexes();
+
+        builder.HasOne(x => x.Account)
+            .WithMany()
+            .HasForeignKey(x => x.AccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Narration)
+            .WithMany()
+            .HasForeignKey(x => x.NarrationId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Details)
+            .WithOne(x => x.PurchaseOrderMaster)
+            .HasForeignKey(x => x.PurchaseOrderMasterId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class PurchaseOrderDetailConfig : IEntityTypeConfiguration<PurchaseOrderDetail>
+{
+    public void Configure(EntityTypeBuilder<PurchaseOrderDetail> builder)
+    {
+        var mtBuilder = builder.IsMultiTenant();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.VType).HasMaxLength(10).IsRequired();
+        builder.Property(x => x.VNo).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.ItemId).IsRequired();
+        builder.Property(x => x.QtyInPack).HasPrecision(18, 4);
+        builder.Property(x => x.Packing).HasPrecision(18, 4);
+        builder.Property(x => x.Qty).HasPrecision(18, 4);
+        builder.Property(x => x.ReceivedQty).HasPrecision(18, 4);
+        builder.Property(x => x.Rate).HasPrecision(18, 4);
+        builder.Property(x => x.AddLess).HasPrecision(18, 4);
+        builder.Property(x => x.Amount).HasPrecision(18, 4);
+        builder.Property(x => x.SecQty).HasPrecision(18, 4);
+        builder.Property(x => x.SecRate).HasPrecision(18, 4);
+        builder.Property(x => x.Remarks).HasMaxLength(500);
+
+        builder.HasIndex(x => new { x.VType, x.VNo, x.Seq }).IsUnique().HasSoftDeleteFilter();
+        mtBuilder.AdjustUniqueIndexes();
+
+        builder.HasOne(x => x.Item)
+            .WithMany()
+            .HasForeignKey(x => x.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Unit)
+            .WithMany()
+            .HasForeignKey(x => x.UnitId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.SecUnit)
+            .WithMany()
+            .HasForeignKey(x => x.SecUnitId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class JobOrderConfig : IEntityTypeConfiguration<JobOrder>
+{
+    public void Configure(EntityTypeBuilder<JobOrder> builder)
+    {
+        var mtBuilder = builder.IsMultiTenant();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.VType).HasMaxLength(10).IsRequired();
+        builder.Property(x => x.VNo).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.Title).HasMaxLength(250).IsRequired();
+        builder.Property(x => x.SaleOrderVNo).HasMaxLength(50);
+        builder.Property(x => x.CurrentStage).HasMaxLength(100).IsRequired();
+        builder.Property(x => x.Status).HasConversion<string>().HasMaxLength(30);
+        builder.Property(x => x.Priority).HasConversion<string>().HasMaxLength(20);
+        builder.Property(x => x.ApprovedBy).HasMaxLength(256);
+        builder.Property(x => x.Remarks).HasMaxLength(1000);
+
+        builder.HasIndex(x => new { x.VType, x.VNo }).IsUnique().HasSoftDeleteFilter();
+        builder.HasIndex(x => x.SaleOrderVNo);
+        mtBuilder.AdjustUniqueIndexes();
+
+        builder.HasOne(x => x.CustomerAccount)
+            .WithMany()
+            .HasForeignKey(x => x.CustomerAccountId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.AssignedTo)
+            .WithMany()
+            .HasForeignKey(x => x.AssignedToHrId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Details)
+            .WithOne(x => x.JobOrder)
+            .HasForeignKey(x => x.JobOrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(x => x.ProgressLogs)
+            .WithOne(x => x.JobOrder)
+            .HasForeignKey(x => x.JobOrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(x => x.Expenses)
+            .WithOne(x => x.JobOrder)
+            .HasForeignKey(x => x.JobOrderId)
+            .OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public class JobOrderItemConfig : IEntityTypeConfiguration<JobOrderItem>
+{
+    public void Configure(EntityTypeBuilder<JobOrderItem> builder)
+    {
+        var mtBuilder = builder.IsMultiTenant();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.VType).HasMaxLength(10).IsRequired();
+        builder.Property(x => x.VNo).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.ItemId).IsRequired();
+        builder.Property(x => x.OrderedQty).HasPrecision(18, 4);
+        builder.Property(x => x.ProcuredQty).HasPrecision(18, 4);
+        builder.Property(x => x.ReceivedQty).HasPrecision(18, 4);
+        builder.Property(x => x.DeliveredQty).HasPrecision(18, 4);
+        builder.Property(x => x.SaleRate).HasPrecision(18, 4);
+        builder.Property(x => x.EstimatedCostRate).HasPrecision(18, 4);
+        builder.Property(x => x.Remarks).HasMaxLength(500);
+
+        builder.HasIndex(x => new { x.VType, x.VNo, x.Seq }).IsUnique().HasSoftDeleteFilter();
+        mtBuilder.AdjustUniqueIndexes();
+
+        builder.HasOne(x => x.Item)
+            .WithMany()
+            .HasForeignKey(x => x.ItemId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(x => x.Unit)
+            .WithMany()
+            .HasForeignKey(x => x.UnitId)
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public class JobOrderProgressLogConfig : IEntityTypeConfiguration<JobOrderProgressLog>
+{
+    public void Configure(EntityTypeBuilder<JobOrderProgressLog> builder)
+    {
+        builder.IsMultiTenant();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.Stage).HasMaxLength(100).IsRequired();
+        builder.Property(x => x.EventType).HasMaxLength(50).IsRequired();
+        builder.Property(x => x.LinkedVType).HasMaxLength(10);
+        builder.Property(x => x.LinkedVNo).HasMaxLength(50);
+        builder.Property(x => x.Remarks).HasMaxLength(1000);
+        builder.Property(x => x.LoggedBy).HasMaxLength(256).IsRequired();
+        builder.HasIndex(x => x.JobOrderId);
+    }
+}
+
+public class JobOrderExpenseConfig : IEntityTypeConfiguration<JobOrderExpense>
+{
+    public void Configure(EntityTypeBuilder<JobOrderExpense> builder)
+    {
+        builder.IsMultiTenant();
+        builder.Property(x => x.Id).ValueGeneratedOnAdd();
+        builder.Property(x => x.Title).HasMaxLength(200).IsRequired();
+        builder.Property(x => x.Amount).HasPrecision(18, 4);
+        builder.Property(x => x.VoucherNo).HasMaxLength(50);
+        builder.Property(x => x.Remarks).HasMaxLength(500);
+        builder.HasIndex(x => x.JobOrderId);
+
+        builder.HasOne(x => x.ExpenseAccount)
+            .WithMany()
+            .HasForeignKey(x => x.ExpenseAccountId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -17,6 +17,8 @@ public class PurchaseMaster : AuditableEntity, IAggregateRoot
     public string? Counter { get; set; }
     public string? SellerCnic { get; set; }
     public string? SellerContact { get; set; }
+    public string? PurchaseOrderVNo { get; set; }
+    public string? JobOrderVNo { get; set; }
 
     public string? AccountId { get; set; }
     public ChartOfAccount? Account { get; set; }

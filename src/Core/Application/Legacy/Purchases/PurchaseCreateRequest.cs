@@ -14,4 +14,6 @@ public class PurchaseCreateRequest
     public string? SellerContact { get; set; }
     public List<PurchaseLineRequest> Lines { get; set; } = [];
     public List<PaymentRecordRequest>? Payments { get; set; }
+    public string? PurchaseOrderVNo { get; set; }
+    public string? JobOrderVNo { get; set; }
 }

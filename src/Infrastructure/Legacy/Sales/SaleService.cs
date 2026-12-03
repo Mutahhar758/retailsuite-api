@@ -30,6 +30,7 @@ internal class SaleService : ISaleService
     private readonly IFifoCostingService _fifoCostingService;
     private readonly IItemTransactionBalanceService _balanceService;
     private readonly ICurrentTenant _currentTenant;
+    private readonly IOrderFulfillmentSyncService _orderFulfillmentSyncService;
 
     public SaleService(
         IRepository<SaleMaster> saleMasterRepository,
@@ -43,7 +44,8 @@ internal class SaleService : ISaleService
         IRepository<CustomerDetail> customerDetailRepository,
         IFifoCostingService fifoCostingService,
         IItemTransactionBalanceService balanceService,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        IOrderFulfillmentSyncService orderFulfillmentSyncService)
     {
         _saleMasterRepository = saleMasterRepository;
         _saleRepository = saleRepository;
@@ -57,6 +59,7 @@ internal class SaleService : ISaleService
         _fifoCostingService = fifoCostingService;
         _balanceService = balanceService;
         _currentTenant = currentTenant;
+        _orderFulfillmentSyncService = orderFulfillmentSyncService;
     }
 
     [Obsolete("Unpaginated list. Use GetPagedListAsync instead; this will be removed.")]
@@ -359,7 +362,9 @@ internal class SaleService : ISaleService
             NetAmount = netAmount,
             CashReceipt = cashReceipt,
             CashBack = cashBack,
-            Counter = counter
+            Counter = counter,
+            SaleOrderVNo = request.SaleOrderVNo,
+            JobOrderVNo = request.JobOrderVNo
         };
 
         await _saleMasterRepository.AddAsync(master, false);
@@ -652,6 +657,12 @@ internal class SaleService : ISaleService
             .ToListAsync(cancellationToken);
 
         var oldDate = masters.FirstOrDefault()?.VDate ?? PakistanTime.Today;
+        var linkedSaleOrderVNo = masters.FirstOrDefault()?.SaleOrderVNo;
+        var linkedJobOrderVNo = masters.FirstOrDefault()?.JobOrderVNo;
+        var deletedLines = details
+            .Where(d => !string.IsNullOrWhiteSpace(d.ItemId))
+            .Select(d => (d.ItemId!, d.Qty))
+            .ToList();
         var affectedItemIds = itemTransactions.Select(x => x.ItemId).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
 
         await _saleRepository.DeleteRangeAsync(details, true);
@@ -662,6 +673,16 @@ internal class SaleService : ISaleService
             await _salePaymentRepository.DeleteRangeAsync(payments, true);
 
         await _saleMasterRepository.SaveChangesAsync(cancellationToken);
+
+        if (!string.IsNullOrWhiteSpace(linkedSaleOrderVNo) || !string.IsNullOrWhiteSpace(linkedJobOrderVNo))
+        {
+            await _orderFulfillmentSyncService.OnSaleDeletedAsync(
+                voucherNo,
+                linkedSaleOrderVNo,
+                linkedJobOrderVNo,
+                deletedLines,
+                cancellationToken);
+        }
 
         await _fifoCostingService.MarkDirtyAsync(
             affectedItemIds.Select(x => x!),

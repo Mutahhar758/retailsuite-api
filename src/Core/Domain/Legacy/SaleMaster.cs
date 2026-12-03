@@ -17,6 +17,8 @@ public class SaleMaster : AuditableEntity, IAggregateRoot
     public decimal CashReceipt { get; set; }
     public decimal? CashBack { get; set; }
     public string? Counter { get; set; }
+    public string? SaleOrderVNo { get; set; }
+    public string? JobOrderVNo { get; set; }
 
     public string? AccountId { get; set; }
     public ChartOfAccount? Account { get; set; }

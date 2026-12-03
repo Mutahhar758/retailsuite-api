@@ -80,6 +80,9 @@ public static class AppResource
     public const string PayrollRuns = nameof(PayrollRuns);
     public const string PayrollDisbursements = nameof(PayrollDisbursements);
     public const string AccountingPeriods = nameof(AccountingPeriods);
+    public const string SaleOrders = nameof(SaleOrders);
+    public const string PurchaseOrders = nameof(PurchaseOrders);
+    public const string JobOrders = nameof(JobOrders);
 }
 
 public static class AppPermissions
@@ -477,7 +480,37 @@ public static class AppPermissions
         new("Update Manufacturing Vouchers", AppAction.Update, AppResource.Manufacturing),
         new("Delete Manufacturing Vouchers", AppAction.Delete, AppResource.Manufacturing),
         new("Export Manufacturing Vouchers", AppAction.Export, AppResource.Manufacturing),
-        new("Print Manufacturing Vouchers", AppAction.Print, AppResource.Manufacturing)
+        new("Print Manufacturing Vouchers", AppAction.Print, AppResource.Manufacturing),
+
+        // Sale Orders
+        new("View Sale Orders", AppAction.View, AppResource.SaleOrders),
+        new("Search Sale Orders", AppAction.Search, AppResource.SaleOrders),
+        new("Create Sale Orders", AppAction.Create, AppResource.SaleOrders),
+        new("Update Sale Orders", AppAction.Update, AppResource.SaleOrders),
+        new("Delete Sale Orders", AppAction.Delete, AppResource.SaleOrders),
+        new("Approve Sale Orders", AppAction.Approve, AppResource.SaleOrders),
+        new("Export Sale Orders", AppAction.Export, AppResource.SaleOrders),
+        new("Print Sale Orders", AppAction.Print, AppResource.SaleOrders),
+
+        // Purchase Orders
+        new("View Purchase Orders", AppAction.View, AppResource.PurchaseOrders),
+        new("Search Purchase Orders", AppAction.Search, AppResource.PurchaseOrders),
+        new("Create Purchase Orders", AppAction.Create, AppResource.PurchaseOrders),
+        new("Update Purchase Orders", AppAction.Update, AppResource.PurchaseOrders),
+        new("Delete Purchase Orders", AppAction.Delete, AppResource.PurchaseOrders),
+        new("Approve Purchase Orders", AppAction.Approve, AppResource.PurchaseOrders),
+        new("Export Purchase Orders", AppAction.Export, AppResource.PurchaseOrders),
+        new("Print Purchase Orders", AppAction.Print, AppResource.PurchaseOrders),
+
+        // Job Orders
+        new("View Job Orders", AppAction.View, AppResource.JobOrders),
+        new("Search Job Orders", AppAction.Search, AppResource.JobOrders),
+        new("Create Job Orders", AppAction.Create, AppResource.JobOrders),
+        new("Update Job Orders", AppAction.Update, AppResource.JobOrders),
+        new("Delete Job Orders", AppAction.Delete, AppResource.JobOrders),
+        new("Approve Job Orders", AppAction.Approve, AppResource.JobOrders),
+        new("Export Job Orders", AppAction.Export, AppResource.JobOrders),
+        new("Print Job Orders", AppAction.Print, AppResource.JobOrders)
     };
 
     public static IReadOnlyList<AppPermission> Admin { get; } = new ReadOnlyCollection<AppPermission>(_all);
@@ -498,6 +531,9 @@ public static class AppPermissions
         p.Resource == AppResource.ItemCategories ||
         p.Resource == AppResource.Units ||
         p.Resource == AppResource.Purchases ||
+        p.Resource == AppResource.PurchaseOrders ||
+        p.Resource == AppResource.SaleOrders ||
+        p.Resource == AppResource.JobOrders ||
         p.Resource == AppResource.PurchaseReturns ||
         p.Resource == AppResource.StockAdjustments ||
         p.Resource == AppResource.BillOfMaterials ||

@@ -31,6 +31,7 @@ internal class PurchaseService : IPurchaseService
     private readonly IFifoCostingService _fifoCostingService;
     private readonly IItemTransactionBalanceService _balanceService;
     private readonly ICurrentTenant _currentTenant;
+    private readonly IOrderFulfillmentSyncService _orderFulfillmentSyncService;
 
     public PurchaseService(
         IRepository<PurchaseMaster> purchaseMasterRepository,
@@ -45,7 +46,8 @@ internal class PurchaseService : IPurchaseService
         IRepository<ItemCustomerCategoryPrice> categoryPriceRepository,
         IFifoCostingService fifoCostingService,
         IItemTransactionBalanceService balanceService,
-        ICurrentTenant currentTenant)
+        ICurrentTenant currentTenant,
+        IOrderFulfillmentSyncService orderFulfillmentSyncService)
     {
         _purchaseMasterRepository = purchaseMasterRepository;
         _purchaseDetailRepository = purchaseDetailRepository;
@@ -60,6 +62,7 @@ internal class PurchaseService : IPurchaseService
         _fifoCostingService = fifoCostingService;
         _balanceService = balanceService;
         _currentTenant = currentTenant;
+        _orderFulfillmentSyncService = orderFulfillmentSyncService;
     }
 
     [Obsolete("Unpaginated list. Use GetPagedListAsync instead; this will be removed.")]
@@ -336,7 +339,9 @@ internal class PurchaseService : IPurchaseService
             CashBack = cashBack,
             SellerCnic = request.SellerCnic,
             SellerContact = request.SellerContact,
-            Counter = "001"
+            Counter = "001",
+            PurchaseOrderVNo = request.PurchaseOrderVNo,
+            JobOrderVNo = request.JobOrderVNo
         };
 
         await _purchaseMasterRepository.AddAsync(master, false);
@@ -610,6 +615,12 @@ internal class PurchaseService : IPurchaseService
             .ToListAsync(cancellationToken);
 
         var oldDate = masters.FirstOrDefault()?.VDate ?? PakistanTime.Today;
+        var linkedPurchaseOrderVNo = masters.FirstOrDefault()?.PurchaseOrderVNo;
+        var linkedJobOrderVNo = masters.FirstOrDefault()?.JobOrderVNo;
+        var deletedLines = details
+            .Where(d => !string.IsNullOrWhiteSpace(d.ItemId))
+            .Select(d => (d.ItemId!, d.Qty))
+            .ToList();
         var affectedItemIds = itemTransactions.Select(x => x.ItemId).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
 
         await _purchaseDetailRepository.DeleteRangeAsync(details, true);
@@ -620,6 +631,16 @@ internal class PurchaseService : IPurchaseService
             await _purchasePaymentRepository.DeleteRangeAsync(payments, true);
 
         await _purchaseMasterRepository.SaveChangesAsync(cancellationToken);
+
+        if (!string.IsNullOrWhiteSpace(linkedPurchaseOrderVNo) || !string.IsNullOrWhiteSpace(linkedJobOrderVNo))
+        {
+            await _orderFulfillmentSyncService.OnPurchaseDeletedAsync(
+                voucherNo,
+                linkedPurchaseOrderVNo,
+                linkedJobOrderVNo,
+                deletedLines,
+                cancellationToken);
+        }
 
         await _fifoCostingService.MarkDirtyAsync(
             affectedItemIds.Select(x => x!),
