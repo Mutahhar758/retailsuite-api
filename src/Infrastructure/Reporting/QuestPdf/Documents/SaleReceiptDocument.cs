@@ -198,7 +198,22 @@ public class SaleReceiptDocument : IDocument
 
                 col.Item().PaddingVertical(1).LineHorizontal(0.5f).LineColor(Colors.Grey.Darken1);
 
-                if (_header.CashReceipt > 0)
+                if (_header.Payments != null && _header.Payments.Count > 0
+                    && (_header.Payments.Count > 1 || _header.Payments.Any(p => p.IsPartyTransfer)))
+                {
+                    foreach (var p in _header.Payments)
+                    {
+                        var label = p.IsPartyTransfer
+                            ? $"Transfer ({p.AccountTitle}):"
+                            : $"{p.AccountTitle}:";
+                        col.Item().Row(r =>
+                        {
+                            r.RelativeItem().Text(label).FontSize(7.5f).SemiBold();
+                            r.AutoItem().Text($"Rs. {p.Amount:N0}").FontSize(8f).SemiBold();
+                        });
+                    }
+                }
+                else if (_header.CashReceipt > 0)
                 {
                     col.Item().Row(r =>
                     {
@@ -487,7 +502,22 @@ public class SaleReceiptDocument : IDocument
                         r.AutoItem().Text($"Rs. {_header.NetAmount:N0}").Bold().FontSize(10f);
                     });
 
-                    if (_header.CashReceipt > 0)
+                    if (_header.Payments != null && _header.Payments.Count > 0
+                        && (_header.Payments.Count > 1 || _header.Payments.Any(p => p.IsPartyTransfer)))
+                    {
+                        foreach (var p in _header.Payments)
+                        {
+                            var label = p.IsPartyTransfer
+                                ? $"Party Transfer ({p.AccountTitle}):"
+                                : $"{p.AccountTitle}:";
+                            c.Item().PaddingTop(2).Row(r =>
+                            {
+                                r.RelativeItem().Text(label).FontSize(8f);
+                                r.AutoItem().Text($"Rs. {p.Amount:N0}").FontSize(8.5f).SemiBold();
+                            });
+                        }
+                    }
+                    else if (_header.CashReceipt > 0)
                     {
                         c.Item().PaddingTop(3).Row(r =>
                         {

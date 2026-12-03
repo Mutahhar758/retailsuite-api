@@ -337,6 +337,7 @@ internal class SaleService : ISaleService
         var validPayments = request.Payments?
             .Where(p => !string.IsNullOrWhiteSpace(p.AccountId) && p.Amount > 0)
             .ToList();
+        await ValidatePaymentsAsync(request.Account, validPayments, cancellationToken);
         var cashReceipt = validPayments != null && validPayments.Count > 0
             ? validPayments.Sum(p => p.Amount)
             : request.CashReceipt;
@@ -477,6 +478,7 @@ internal class SaleService : ISaleService
         var validPayments = request.Payments?
             .Where(p => !string.IsNullOrWhiteSpace(p.AccountId) && p.Amount > 0)
             .ToList();
+        await ValidatePaymentsAsync(request.Account, validPayments, cancellationToken);
         var cashReceipt = validPayments != null && validPayments.Count > 0
             ? validPayments.Sum(p => p.Amount)
             : request.CashReceipt;
@@ -707,6 +709,21 @@ internal class SaleService : ISaleService
             master.NetAmount = netAmount;
             await _saleMasterRepository.UpdateAsync(master, false);
 
+            var existingPayments = await _salePaymentRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => x.VType == VType && x.VNo == voucherNo)
+                .OrderBy(x => x.Seq)
+                .Select(x => new PaymentRecordRequest
+                {
+                    Seq = x.Seq,
+                    AccountId = x.AccountId,
+                    Amount = x.Amount,
+                    Reference = x.Reference,
+                    CheckNum = x.CheckNum,
+                    CheckDate = x.CheckDate
+                })
+                .ToListAsync(cancellationToken);
+
             var glRequest = new SaleUpdateRequest
             {
                 Date = master.VDate,
@@ -714,7 +731,8 @@ internal class SaleService : ISaleService
                 Description = master.Descr,
                 Narration = master.NarrationId,
                 CashReceipt = master.CashReceipt,
-                CashBack = master.CashBack ?? 0
+                CashBack = master.CashBack ?? 0,
+                Payments = existingPayments.Count > 0 ? existingPayments : null
             };
 
             await UpsertGlEntriesAsync(voucherNo, glRequest, netAmount, cancellationToken);
@@ -788,13 +806,52 @@ internal class SaleService : ISaleService
 
         if (validPayments != null && validPayments.Count > 0)
         {
+            var (cashBankPrefixes, _) = await ResolvePaymentPrefixesAsync(cancellationToken);
+            var customerTitle = await _chartOfAccountRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => x.Id == account)
+                .Select(x => x.Title)
+                .FirstOrDefaultAsync(cancellationToken) ?? account;
+
+            var payAccIds = validPayments.Select(p => p.AccountId).Distinct().ToList();
+            var paySubMap = await _customerDetailRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => payAccIds.Contains(x.Id) && !string.IsNullOrWhiteSpace(x.ParentCustomerAccountId))
+                .Select(x => new { x.Id, x.ParentCustomerAccountId })
+                .ToDictionaryAsync(x => x.Id, x => x.ParentCustomerAccountId!, cancellationToken);
+
+            var paySubTitles = paySubMap.Count > 0
+                ? await _chartOfAccountRepository.GetAll()
+                    .AsNoTracking()
+                    .Where(x => paySubMap.Keys.Contains(x.Id))
+                    .ToDictionaryAsync(x => x.Id, x => x.Title, cancellationToken)
+                : new Dictionary<string, string>();
+
             foreach (var p in validPayments)
             {
-                var paymentRemarks = !string.IsNullOrWhiteSpace(p.Reference)
-                    ? (string.IsNullOrWhiteSpace(glDescription) ? p.Reference : $"{glDescription} - Ref: {p.Reference}")
-                    : glDescription;
+                var isPartyTransfer = !cashBankPrefixes.Any(pref => p.AccountId.StartsWith(pref, StringComparison.Ordinal));
+                var effectivePayAcc = paySubMap.TryGetValue(p.AccountId, out var parentAcc) ? parentAcc : p.AccountId;
 
-                await UpsertGlEntryAsync(voucherNo, date, glSeq++, p.AccountId, effectiveCustomerAccount, p.Amount, narration, paymentRemarks, cancellationToken);
+                string? paymentRemarks;
+                if (isPartyTransfer)
+                {
+                    var parts = new List<string> { $"Direct Party Transfer (From {customerTitle} via {VType}-{voucherNo})" };
+                    if (paySubTitles.TryGetValue(p.AccountId, out var pSubTitle))
+                        parts.Add($"[Sub: {pSubTitle}]");
+                    if (!string.IsNullOrWhiteSpace(p.Reference))
+                        parts.Add($"Ref: {p.Reference}");
+                    if (!string.IsNullOrWhiteSpace(glDescription))
+                        parts.Add(glDescription);
+                    paymentRemarks = string.Join(" - ", parts);
+                }
+                else
+                {
+                    paymentRemarks = !string.IsNullOrWhiteSpace(p.Reference)
+                        ? (string.IsNullOrWhiteSpace(glDescription) ? p.Reference : $"{glDescription} - Ref: {p.Reference}")
+                        : glDescription;
+                }
+
+                await UpsertGlEntryAsync(voucherNo, date, glSeq++, effectivePayAcc, effectiveCustomerAccount, p.Amount, narration, paymentRemarks, cancellationToken);
             }
         }
         else if (payments == null)
@@ -871,6 +928,93 @@ internal class SaleService : ISaleService
             gl.Remarks = description;
 
             await _glRepository.UpdateAsync(gl, false);
+        }
+    }
+
+    private async Task<(List<string> CashBankPrefixes, List<string> PartyPrefixes)> ResolvePaymentPrefixesAsync(CancellationToken cancellationToken)
+    {
+        var defaults = await _defaultAccountRepository.GetAll()
+            .AsNoTracking()
+            .Where(x => x.Title == ChartOfAccountConstants.DefaultAccountTitles.Cash
+                     || x.Title == ChartOfAccountConstants.DefaultAccountTitles.Bank
+                     || x.Title == ChartOfAccountConstants.DefaultAccountTitles.Banks
+                     || x.Title == ChartOfAccountConstants.DefaultAccountTitles.Customers
+                     || x.Title == ChartOfAccountConstants.DefaultAccountTitles.Suppliers)
+            .Select(x => new { x.Title, Prefix = x.MapAccountId ?? x.AccountId })
+            .Where(x => !string.IsNullOrWhiteSpace(x.Prefix))
+            .ToListAsync(cancellationToken);
+
+        var cashBankPrefixes = new List<string>();
+        var partyPrefixes = new List<string>();
+
+        foreach (var d in defaults)
+        {
+            if (d.Title == ChartOfAccountConstants.DefaultAccountTitles.Customers
+                || d.Title == ChartOfAccountConstants.DefaultAccountTitles.Suppliers)
+            {
+                partyPrefixes.Add(d.Prefix!);
+                continue;
+            }
+
+            var acc = await _chartOfAccountRepository.GetByIdAsync(d.Prefix!, cancellationToken);
+            if (acc != null)
+            {
+                if (acc.AccLevel <= ChartOfAccountConstants.Levels.Category)
+                    cashBankPrefixes.Add(acc.Id);
+                else if (acc.AccLevel == ChartOfAccountConstants.Levels.Detail && !string.IsNullOrWhiteSpace(acc.ParentId))
+                    cashBankPrefixes.Add(acc.ParentId);
+                else
+                    cashBankPrefixes.Add(acc.Id);
+            }
+            else
+            {
+                cashBankPrefixes.Add(d.Prefix!);
+            }
+        }
+
+        if (cashBankPrefixes.Count == 0)
+            cashBankPrefixes.Add(ChartOfAccountConstants.Prefixes.CashBanks);
+
+        return (cashBankPrefixes.Distinct().ToList(), partyPrefixes.Distinct().ToList());
+    }
+
+    private async Task ValidatePaymentsAsync(string invoiceAccount, List<PaymentRecordRequest>? validPayments, CancellationToken cancellationToken)
+    {
+        if (validPayments == null || validPayments.Count == 0)
+            return;
+
+        var (cashBankPrefixes, partyPrefixes) = await ResolvePaymentPrefixesAsync(cancellationToken);
+        var allowedPrefixes = cashBankPrefixes.Concat(partyPrefixes).Distinct().ToList();
+
+        var payAccIds = validPayments.Select(p => p.AccountId).Distinct().ToList();
+        var existingAccounts = await _chartOfAccountRepository.GetAll()
+            .AsNoTracking()
+            .Where(x => payAccIds.Contains(x.Id) && x.AccLevel == ChartOfAccountConstants.Levels.Detail)
+            .Select(x => x.Id)
+            .ToListAsync(cancellationToken);
+
+        var existingSet = new HashSet<string>(existingAccounts, StringComparer.OrdinalIgnoreCase);
+
+        var allPartyIdsToCheck = payAccIds.Append(invoiceAccount).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
+        var subParentMap = await _customerDetailRepository.GetAll()
+            .AsNoTracking()
+            .Where(x => allPartyIdsToCheck.Contains(x.Id) && !string.IsNullOrWhiteSpace(x.ParentCustomerAccountId))
+            .Select(x => new { x.Id, x.ParentCustomerAccountId })
+            .ToDictionaryAsync(x => x.Id, x => x.ParentCustomerAccountId!, cancellationToken);
+
+        var effectiveInvoiceAcc = subParentMap.TryGetValue(invoiceAccount, out var invParent) ? invParent : invoiceAccount;
+
+        foreach (var p in validPayments)
+        {
+            if (!existingSet.Contains(p.AccountId))
+                throw new BadRequestException($"Payment account '{p.AccountId}' is not a valid detail account.");
+
+            if (!allowedPrefixes.Any(pref => p.AccountId.StartsWith(pref, StringComparison.Ordinal)))
+                throw new BadRequestException($"Payment account '{p.AccountId}' must be a Cash, Bank, Customer, or Supplier account.");
+
+            var effectivePayAcc = subParentMap.TryGetValue(p.AccountId, out var payParent) ? payParent : p.AccountId;
+            if (string.Equals(effectivePayAcc, effectiveInvoiceAcc, StringComparison.OrdinalIgnoreCase))
+                throw new BadRequestException("Direct party transfer account cannot be the same as the invoice customer.");
         }
     }
 

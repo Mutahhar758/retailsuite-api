@@ -109,14 +109,17 @@ internal class KhataService : IKhataService
 
         var accountIdSet = new HashSet<string>(accountIds, StringComparer.OrdinalIgnoreCase);
 
-        void RecordMovement(string accId, decimal delta, DateOnly vDate, string vType, string voucherNo, int vSeq, decimal amount, string? remarks)
+        void RecordMovement(string accId, decimal delta, DateOnly vDate, string vType, string voucherNo, int vSeq, decimal amount, string? remarks, bool isDirectPartyTransfer)
         {
             balanceMap[accId] = balanceMap.TryGetValue(accId, out var cur) ? cur + delta : delta;
 
             if (string.Equals(vType, "Op", StringComparison.OrdinalIgnoreCase))
                 return;
 
-            string txType = vType == "RV" ? "IN" : vType == "PV" ? "OUT" : vType == "JV" ? "TRANSFER" : "OTHER";
+            string txType = vType == "RV" ? "IN"
+                : vType == "PV" ? "OUT"
+                : (vType == "JV" || isDirectPartyTransfer) ? "TRANSFER"
+                : "OTHER";
             if (!lastTxMap.TryGetValue(accId, out var existing)
                 || vDate > existing.Date
                 || (vDate == existing.Date && string.CompareOrdinal(voucherNo, existing.VoucherNo) > 0)
@@ -128,14 +131,18 @@ internal class KhataService : IKhataService
 
         foreach (var e in glEntries)
         {
-            if (!string.IsNullOrWhiteSpace(e.DrAccountId) && accountIdSet.Contains(e.DrAccountId))
+            var isDrParty = !string.IsNullOrWhiteSpace(e.DrAccountId) && accountIdSet.Contains(e.DrAccountId);
+            var isCrParty = !string.IsNullOrWhiteSpace(e.CrAccountId) && accountIdSet.Contains(e.CrAccountId);
+            var isDirectPartyTransfer = isDrParty && isCrParty && (e.VType == "SL" || e.VType == "PU") && e.VSeq >= 2;
+
+            if (isDrParty)
             {
-                RecordMovement(e.DrAccountId, e.Amount, e.VDate, e.VType, e.VoucherNo, e.VSeq, e.Amount, e.Remarks);
+                RecordMovement(e.DrAccountId!, e.Amount, e.VDate, e.VType, e.VoucherNo, e.VSeq, e.Amount, e.Remarks, isDirectPartyTransfer);
             }
 
-            if (!string.IsNullOrWhiteSpace(e.CrAccountId) && accountIdSet.Contains(e.CrAccountId))
+            if (isCrParty)
             {
-                RecordMovement(e.CrAccountId, -e.Amount, e.VDate, e.VType, e.VoucherNo, e.VSeq, e.Amount, e.Remarks);
+                RecordMovement(e.CrAccountId!, -e.Amount, e.VDate, e.VType, e.VoucherNo, e.VSeq, e.Amount, e.Remarks, isDirectPartyTransfer);
             }
         }
 

@@ -32,6 +32,7 @@ internal partial class ReportService : IReportService
     private readonly IRepository<Unit> _unitRepository;
     private readonly IRepository<Sale> _saleRepository;
     private readonly IRepository<SaleMaster> _saleMasterRepository;
+    private readonly IRepository<SalePayment> _salePaymentRepository;
     private readonly IRepository<SaleSupplyDetail> _saleSupplyDetailRepository;
     private readonly IRepository<SaleSupplyMaster> _saleSupplyMasterRepository;
     private readonly IRepository<CustomerDetail> _customerDetailRepository;
@@ -57,6 +58,7 @@ internal partial class ReportService : IReportService
         IRepository<Unit> unitRepository,
         IRepository<Sale> saleRepository,
         IRepository<SaleMaster> saleMasterRepository,
+        IRepository<SalePayment> salePaymentRepository,
         IRepository<SaleSupplyDetail> saleSupplyDetailRepository,
         IRepository<SaleSupplyMaster> saleSupplyMasterRepository,
         IRepository<CustomerDetail> customerDetailRepository,
@@ -81,6 +83,7 @@ internal partial class ReportService : IReportService
         _unitRepository = unitRepository;
         _saleRepository = saleRepository;
         _saleMasterRepository = saleMasterRepository;
+        _salePaymentRepository = salePaymentRepository;
         _saleSupplyDetailRepository = saleSupplyDetailRepository;
         _saleSupplyMasterRepository = saleSupplyMasterRepository;
         _customerDetailRepository = customerDetailRepository;
@@ -3424,7 +3427,56 @@ internal partial class ReportService : IReportService
             layout = SaleReceiptPrintLayout.A5Sheet;
         }
 
-        string cleanVoucher = filter.VoucherNo.StartsWith("SL-", StringComparison.OrdinalIgnoreCase) ? filter.VoucherNo : $"SL-{filter.VoucherNo}";
+        string rawVoucher = filter.VoucherNo.StartsWith("SL-", StringComparison.OrdinalIgnoreCase)
+            ? filter.VoucherNo[3..]
+            : filter.VoucherNo;
+        string cleanVoucher = $"SL-{rawVoucher}";
+
+        var salePaymentRows = await _salePaymentRepository.GetAll()
+            .AsNoTracking()
+            .Where(x => x.VType == "SL" && x.VNo == rawVoucher)
+            .OrderBy(x => x.Seq)
+            .Select(x => new
+            {
+                x.AccountId,
+                AccountTitle = x.Account != null ? x.Account.Title : x.AccountId,
+                x.Amount,
+                x.Reference
+            })
+            .ToListAsync(cancellationToken);
+
+        List<SaleReceiptPaymentLine>? receiptPayments = null;
+        if (salePaymentRows.Count > 0)
+        {
+            var cbDefaults = await _defaultAccountRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => x.Title == ChartOfAccountConstants.DefaultAccountTitles.Cash
+                         || x.Title == ChartOfAccountConstants.DefaultAccountTitles.Bank
+                         || x.Title == ChartOfAccountConstants.DefaultAccountTitles.Banks)
+                .Select(x => x.MapAccountId ?? x.AccountId)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToListAsync(cancellationToken);
+
+            var cbPrefixes = new List<string>();
+            foreach (var pref in cbDefaults)
+            {
+                var acc = await _chartOfAccountRepository.GetByIdAsync(pref!, cancellationToken);
+                if (acc != null && acc.AccLevel == ChartOfAccountConstants.Levels.Detail && !string.IsNullOrWhiteSpace(acc.ParentId))
+                    cbPrefixes.Add(acc.ParentId);
+                else
+                    cbPrefixes.Add(pref!);
+            }
+            if (cbPrefixes.Count == 0)
+                cbPrefixes.Add(ChartOfAccountConstants.Prefixes.CashBanks);
+
+            receiptPayments = salePaymentRows.Select(p => new SaleReceiptPaymentLine
+            {
+                AccountTitle = p.AccountTitle,
+                Amount = p.Amount,
+                IsPartyTransfer = !cbPrefixes.Any(pref => p.AccountId.StartsWith(pref, StringComparison.Ordinal)),
+                Reference = p.Reference
+            }).ToList();
+        }
 
         DateTime receiptDate = DateTime.Now;
         if (billResponse.Header.VDate != default)
@@ -3454,6 +3506,7 @@ internal partial class ReportService : IReportService
             CashBack = billResponse.Header.CashBack,
             Balance = billResponse.Header.Balance,
             IsDuplicate = filter.IsDuplicate ?? false,
+            Payments = receiptPayments,
             Layout = layout,
             QrPayment = new QrPaymentInfo
             {

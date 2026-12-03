@@ -37,10 +37,19 @@ public class SaleReceiptHeader
     public decimal CashBack { get; set; }
     public decimal Balance { get; set; }
     public bool IsDuplicate { get; set; }
+    public List<SaleReceiptPaymentLine>? Payments { get; set; }
 
     public SaleReceiptPrintLayout Layout { get; set; } = SaleReceiptPrintLayout.Thermal80mm;
     public QrPaymentInfo? QrPayment { get; set; }
     public bool ShowQrPayment => QrPayment != null && QrPayment.IsEnabled && !string.IsNullOrWhiteSpace(QrPayment.AccountNumber) && (Balance > 0 || NetAmount > 0);
+}
+
+public class SaleReceiptPaymentLine
+{
+    public string AccountTitle { get; set; } = string.Empty;
+    public decimal Amount { get; set; }
+    public bool IsPartyTransfer { get; set; }
+    public string? Reference { get; set; }
 }
 
 /// <summary>
