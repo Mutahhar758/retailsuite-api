@@ -202,7 +202,6 @@ internal class JournalVoucherService : IJournalVoucherService
         foreach (var line in request.Lines)
         {
             var existing = await _glRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(
                     x => x.VType == VType && x.VoucherNo == voucherNo && x.VSeq == line.Seq,
                     cancellationToken);
@@ -226,8 +225,6 @@ internal class JournalVoucherService : IJournalVoucherService
             }
             else
             {
-                existing.DeletedOn = null;
-                existing.DeletedBy = null;
                 existing.VDate = request.Date;
                 existing.VTime = PakistanTime.CurrentTime;
                 existing.DrAccountId = line.DrAccount;

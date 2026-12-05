@@ -323,7 +323,6 @@ internal class SaleReturnService : ISaleReturnService
             var resolvedSecUnitId = item?.SecondaryUnitId;
 
             var existing = await _saleRetDetailRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(
                     x => x.VType == VType && x.VNo == voucherNo && x.Seq == line.Seq,
                     cancellationToken);
@@ -356,8 +355,6 @@ internal class SaleReturnService : ISaleReturnService
             }
             else
             {
-                existing.DeletedOn = null;
-                existing.DeletedBy = null;
                 existing.ItemId = line.ItemId;
                 existing.UnitId = resolvedUnitId;
                 existing.Qty = line.Qty;
@@ -490,7 +487,6 @@ internal class SaleReturnService : ISaleReturnService
                 ? (line.Qty * line.Rate) - line.Discount
                 : (line.Qty * line.Rate) - line.Discount + ((line.SecQty ?? 0) * (line.SecRate ?? 0));
             var tx = await _itemTransactionRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(x => x.VType == VType && x.VNo == voucherNo && x.Seq == line.Seq, cancellationToken);
 
             if (tx is null)
@@ -521,8 +517,6 @@ internal class SaleReturnService : ISaleReturnService
             }
             else
             {
-                tx.DeletedOn = null;
-                tx.DeletedBy = null;
                 tx.VDate = date;
                 tx.VTime = PakistanTime.CurrentTime;
                 tx.TranType = "in";
@@ -661,7 +655,6 @@ internal class SaleReturnService : ISaleReturnService
         CancellationToken cancellationToken)
     {
         var gl = await _glRepository.GetAll()
-            .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
             .FirstOrDefaultAsync(x => x.VType == VType && x.VoucherNo == voucherNo && x.VSeq == seq, cancellationToken);
 
         if (gl is null)
@@ -683,8 +676,6 @@ internal class SaleReturnService : ISaleReturnService
         }
         else
         {
-            gl.DeletedOn = null;
-            gl.DeletedBy = null;
             gl.VDate = date;
             gl.VTime = PakistanTime.CurrentTime;
             gl.DrAccountId = drAccount;

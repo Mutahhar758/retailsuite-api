@@ -57,6 +57,8 @@ public static class AppResource
     public const string IncomeSummary = nameof(IncomeSummary);
     public const string ProfitByCustomer = nameof(ProfitByCustomer);
     public const string ProfitByItem = nameof(ProfitByItem);
+    public const string SaleSummary = nameof(SaleSummary);
+    public const string PurchaseSummary = nameof(PurchaseSummary);
     public const string BalanceSheet = nameof(BalanceSheet);
     public const string CustomerBill = nameof(CustomerBill);
     public const string VendorBill = nameof(VendorBill);
@@ -142,6 +144,14 @@ public static class AppPermissions
         // Profit by Item
         new("View Profit By Item", AppAction.View, AppResource.ProfitByItem),
         new("Export Profit By Item", AppAction.Export, AppResource.ProfitByItem),
+
+        // Sale Summary
+        new("View Sale Summary", AppAction.View, AppResource.SaleSummary),
+        new("Export Sale Summary", AppAction.Export, AppResource.SaleSummary),
+
+        // Purchase Summary
+        new("View Purchase Summary", AppAction.View, AppResource.PurchaseSummary),
+        new("Export Purchase Summary", AppAction.Export, AppResource.PurchaseSummary),
 
         // Balance Sheet
         new("View Balance Sheet", AppAction.View, AppResource.BalanceSheet),
@@ -565,6 +575,8 @@ public static class AppPermissions
         p.Resource == AppResource.IncomeSummary ||
         p.Resource == AppResource.ProfitByCustomer ||
         p.Resource == AppResource.ProfitByItem ||
+        p.Resource == AppResource.SaleSummary ||
+        p.Resource == AppResource.PurchaseSummary ||
         p.Resource == AppResource.BalanceSheet ||
         p.Resource == AppResource.CustomerBill ||
         p.Resource == AppResource.VendorBill ||

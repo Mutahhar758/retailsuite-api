@@ -256,6 +256,56 @@ public class ReportsController : VersionNeutralApiController
         return File(pdfBytes, "application/pdf", fileName);
     }
 
+    [HttpGet("sale-summary")]
+    [MustHavePermission(AppAction.View, AppResource.SaleSummary)]
+    [OpenApiOperation("Get day-wise or month-wise sale summary report data.", "")]
+    public async Task<HttpResponseDto<SaleSummaryResponse>> GetSaleSummaryAsync(
+        [FromQuery] SaleSummaryFilter filter,
+        CancellationToken cancellationToken)
+    {
+        var result = await _reportService.GetSaleSummaryAsync(filter, cancellationToken);
+        return result.ToInformationResponse();
+    }
+
+    [HttpGet("sale-summary/pdf")]
+    [MustHavePermission(AppAction.View, AppResource.SaleSummary)]
+    [OpenApiOperation("Get day-wise or month-wise sale summary report as a vector PDF document.", "")]
+    public async Task<IActionResult> GetSaleSummaryPdfAsync(
+        [FromQuery] SaleSummaryFilter filter,
+        CancellationToken cancellationToken)
+    {
+        var pdfBytes = await _reportService.GetSaleSummaryPdfAsync(filter, cancellationToken);
+        string groupTag = string.Equals(filter.GroupBy, "month", StringComparison.OrdinalIgnoreCase) ? "Monthly" : "Daily";
+        string fileName = $"SaleSummary_{groupTag}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
+        Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
+        return File(pdfBytes, "application/pdf", fileName);
+    }
+
+    [HttpGet("purchase-summary")]
+    [MustHavePermission(AppAction.View, AppResource.PurchaseSummary)]
+    [OpenApiOperation("Get day-wise or month-wise purchase summary report data.", "")]
+    public async Task<HttpResponseDto<PurchaseSummaryResponse>> GetPurchaseSummaryAsync(
+        [FromQuery] PurchaseSummaryFilter filter,
+        CancellationToken cancellationToken)
+    {
+        var result = await _reportService.GetPurchaseSummaryAsync(filter, cancellationToken);
+        return result.ToInformationResponse();
+    }
+
+    [HttpGet("purchase-summary/pdf")]
+    [MustHavePermission(AppAction.View, AppResource.PurchaseSummary)]
+    [OpenApiOperation("Get day-wise or month-wise purchase summary report as a vector PDF document.", "")]
+    public async Task<IActionResult> GetPurchaseSummaryPdfAsync(
+        [FromQuery] PurchaseSummaryFilter filter,
+        CancellationToken cancellationToken)
+    {
+        var pdfBytes = await _reportService.GetPurchaseSummaryPdfAsync(filter, cancellationToken);
+        string groupTag = string.Equals(filter.GroupBy, "month", StringComparison.OrdinalIgnoreCase) ? "Monthly" : "Daily";
+        string fileName = $"PurchaseSummary_{groupTag}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
+        Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
+        return File(pdfBytes, "application/pdf", fileName);
+    }
+
     [HttpGet("customer-bill")]
     [MustHavePermission(AppAction.View, AppResource.CustomerBill)]
     [OpenApiOperation("Get customer bill report data.", "")]

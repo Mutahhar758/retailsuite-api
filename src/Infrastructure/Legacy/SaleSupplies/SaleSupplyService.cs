@@ -784,13 +784,10 @@ internal class SaleSupplyService : ISaleSupplyService
 
         var netLineAmt = ((request.Qty * request.Rate) - request.Discount) + (isWanda ? ((request.SecQty ?? 0) * (request.Carriage ?? 0)) : (request.Carriage ?? 0)) + request.AddLess + (isWanda ? 0 : ((request.SecQty ?? 0) * (request.SecRate ?? 0)));
         var tx = await _itemTransactionRepository.GetAll()
-            .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
             .FirstOrDefaultAsync(x => x.VType == VType && x.VNo == voucherNo && x.Seq == seq, cancellationToken);
 
         if (tx is not null)
         {
-            tx.DeletedOn = null;
-            tx.DeletedBy = null;
             tx.VDate = master.VDate;
             tx.AccountId = request.CustomerId;
             tx.ItemId = master.ItemId!;
@@ -835,7 +832,6 @@ internal class SaleSupplyService : ISaleSupplyService
             }
 
             var gl = await _glRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(x => x.VType == VType && x.VoucherNo == voucherNo && x.VSeq == seq, cancellationToken);
 
             if (gl is not null)
@@ -846,8 +842,6 @@ internal class SaleSupplyService : ISaleSupplyService
                 }
                 else
                 {
-                    gl.DeletedOn = null;
-                    gl.DeletedBy = null;
                     gl.VDate = master.VDate;
                     gl.DrAccountId = effectiveDrAccount;
                     gl.CrAccountId = saleSupplyAccount;

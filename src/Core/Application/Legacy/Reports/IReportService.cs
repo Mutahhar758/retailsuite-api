@@ -44,6 +44,10 @@ public interface IReportService : ITransientService
     Task<byte[]> GetProfitByCustomerPdfAsync(ProfitByCustomerFilter filter, CancellationToken cancellationToken);
     Task<ProfitByItemResponse> GetProfitByItemAsync(ProfitByItemFilter filter, CancellationToken cancellationToken);
     Task<byte[]> GetProfitByItemPdfAsync(ProfitByItemFilter filter, CancellationToken cancellationToken);
+    Task<SaleSummaryResponse> GetSaleSummaryAsync(SaleSummaryFilter filter, CancellationToken cancellationToken);
+    Task<byte[]> GetSaleSummaryPdfAsync(SaleSummaryFilter filter, CancellationToken cancellationToken);
+    Task<PurchaseSummaryResponse> GetPurchaseSummaryAsync(PurchaseSummaryFilter filter, CancellationToken cancellationToken);
+    Task<byte[]> GetPurchaseSummaryPdfAsync(PurchaseSummaryFilter filter, CancellationToken cancellationToken);
     Task<byte[]> GetBarcodeLabelsPdfAsync(BarcodePrintRequest request, CancellationToken cancellationToken);
 }
 

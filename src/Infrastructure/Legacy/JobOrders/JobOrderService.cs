@@ -10,6 +10,7 @@ using Retailer.Application.Legacy.SaleOrders;
 using Retailer.Application.Legacy.Sales;
 using Retailer.Domain.Common.Enums;
 using Retailer.Domain.Legacy;
+using Retailer.Shared.Common.Constants;
 using Retailer.Shared.Common;
 
 namespace Retailer.Infrastructure.Legacy.JobOrders;
@@ -761,7 +762,7 @@ internal class JobOrderService : IJobOrderService
     private async Task<string> GenerateNextVoucherNoAsync(CancellationToken cancellationToken)
     {
         var existing = await _jobOrderRepo.GetAll()
-            .IgnoreQueryFilters()
+            .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
             .AsNoTracking()
             .Where(x => x.VType == VType)
             .Select(x => x.VNo)

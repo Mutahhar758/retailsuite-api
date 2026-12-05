@@ -888,7 +888,6 @@ internal class ManufacturingService : IManufacturingService
             var resolvedUnitId = line.UnitId ?? item?.DefaultUnitId ?? item?.PrimaryUnitId;
 
             var existingTx = await _itemTransactionRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(x => x.VType == VType && x.VNo == master.VNo && x.Seq == line.Seq, cancellationToken);
 
             if (existingTx is null)
@@ -915,8 +914,6 @@ internal class ManufacturingService : IManufacturingService
             }
             else
             {
-                existingTx.DeletedOn = null;
-                existingTx.DeletedBy = null;
                 existingTx.VDate = master.VDate;
                 existingTx.VTime = master.VTime;
                 existingTx.TranType = "out";
@@ -935,7 +932,6 @@ internal class ManufacturingService : IManufacturingService
         // 2. Finished Good Inflow (only when Completed)
         const int finishedGoodSeq = 99999;
         var existingFgTx = await _itemTransactionRepository.GetAll()
-            .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
             .FirstOrDefaultAsync(x => x.VType == VType && x.VNo == master.VNo && x.Seq == finishedGoodSeq, cancellationToken);
 
         if (master.Status == ProductionStatus.Completed && master.ProducedQty > 0)
@@ -967,8 +963,6 @@ internal class ManufacturingService : IManufacturingService
             }
             else
             {
-                existingFgTx.DeletedOn = null;
-                existingFgTx.DeletedBy = null;
                 existingFgTx.VDate = master.VDate;
                 existingFgTx.VTime = master.VTime;
                 existingFgTx.TranType = "in";

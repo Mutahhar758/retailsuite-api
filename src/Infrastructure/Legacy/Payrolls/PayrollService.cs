@@ -193,7 +193,6 @@ internal class PayrollService : IPayrollService
         foreach (var line in request.Lines)
         {
             var existing = await _payrollRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(x => x.VoucherNo == voucherNo && x.Seq == line.Seq, cancellationToken);
 
             if (existing is null)
@@ -220,8 +219,6 @@ internal class PayrollService : IPayrollService
             }
             else
             {
-                existing.DeletedOn = null;
-                existing.DeletedBy = null;
                 existing.VDate = request.Date;
                 existing.SalaryType = request.SalaryType;
                 existing.Description = request.Description;
@@ -284,7 +281,6 @@ internal class PayrollService : IPayrollService
         CancellationToken cancellationToken)
     {
         var gl = await _glRepository.GetAll()
-            .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
             .FirstOrDefaultAsync(x => x.VType == VType && x.VoucherNo == voucherNo && x.VSeq == line.Seq, cancellationToken);
 
         if (gl is null)
@@ -306,8 +302,6 @@ internal class PayrollService : IPayrollService
         }
         else
         {
-            gl.DeletedOn = null;
-            gl.DeletedBy = null;
             gl.VDate = request.Date;
             gl.VTime = PakistanTime.CurrentTime;
             gl.DrAccountId = line.ExpenseAccount;

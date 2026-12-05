@@ -271,7 +271,6 @@ internal class PaymentService : IPaymentService
         foreach (var line in request.Lines)
         {
             var existing = await _glRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(
                     x => x.VType == VType && x.VoucherNo == voucherNo && x.VSeq == line.Seq,
                     cancellationToken);
@@ -299,8 +298,6 @@ internal class PaymentService : IPaymentService
             }
             else
             {
-                existing.DeletedOn = null;
-                existing.DeletedBy = null;
                 existing.VDate = request.Date;
                 existing.ClearingDate = request.ClearingDate;
                 existing.VTime = PakistanTime.CurrentTime;

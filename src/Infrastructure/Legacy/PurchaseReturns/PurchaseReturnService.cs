@@ -298,7 +298,6 @@ internal class PurchaseReturnService : IPurchaseReturnService
             var resolvedSecUnitId = item?.SecondaryUnitId;
 
             var existing = await _purchaseRetDetailRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(
                     x => x.VType == VType && x.VNo == voucherNo && x.Seq == line.Seq,
                     cancellationToken);
@@ -330,8 +329,6 @@ internal class PurchaseReturnService : IPurchaseReturnService
             }
             else
             {
-                existing.DeletedOn = null;
-                existing.DeletedBy = null;
                 existing.ItemId = line.ItemId;
                 existing.UnitId = resolvedUnitId;
                 existing.Qty = line.Qty;
@@ -448,7 +445,6 @@ internal class PurchaseReturnService : IPurchaseReturnService
                 ? (line.Qty * line.Rate)
                 : (line.Qty * line.Rate) + ((line.SecQty ?? 0) * (line.SecRate ?? 0));
             var tx = await _itemTransactionRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(x => x.VType == VType && x.VNo == voucherNo && x.Seq == line.Seq, cancellationToken);
 
             if (tx is null)
@@ -478,8 +474,6 @@ internal class PurchaseReturnService : IPurchaseReturnService
             }
             else
             {
-                tx.DeletedOn = null;
-                tx.DeletedBy = null;
                 tx.VDate = date;
                 tx.VTime = PakistanTime.CurrentTime;
                 tx.TranType = "out";
@@ -532,7 +526,6 @@ internal class PurchaseReturnService : IPurchaseReturnService
             throw new NotFoundException("Default purchase return account is not configured.");
 
         var gl = await _glRepository.GetAll()
-            .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
             .FirstOrDefaultAsync(x => x.VType == VType && x.VoucherNo == voucherNo && x.VSeq == 1, cancellationToken);
 
         if (gl is null)
@@ -554,8 +547,6 @@ internal class PurchaseReturnService : IPurchaseReturnService
         }
         else
         {
-            gl.DeletedOn = null;
-            gl.DeletedBy = null;
             gl.VDate = date;
             gl.VTime = PakistanTime.CurrentTime;
             gl.DrAccountId = account;

@@ -513,7 +513,6 @@ internal class PurchaseService : IPurchaseService
             var resolvedSecUnitId = item?.SecondaryUnitId;
 
             var existing = await _purchaseDetailRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(
                     x => x.VType == VType && x.VNo == voucherNo && x.Seq == line.Seq,
                     cancellationToken);
@@ -549,8 +548,6 @@ internal class PurchaseService : IPurchaseService
             }
             else
             {
-                existing.DeletedOn = null;
-                existing.DeletedBy = null;
                 existing.ItemId = line.ItemId;
                 existing.UnitId = resolvedUnitId;
                 existing.Qty = line.Qty;
@@ -738,7 +735,6 @@ internal class PurchaseService : IPurchaseService
                 ? (line.Qty * line.Rate) + line.AddLess
                 : (line.Qty * line.Rate) + line.AddLess + ((line.SecQty ?? 0) * (line.SecRate ?? 0));
             var tx = await _itemTransactionRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(x => x.VType == VType && x.VNo == voucherNo && x.Seq == line.Seq, cancellationToken);
 
             if (tx is null)
@@ -769,8 +765,6 @@ internal class PurchaseService : IPurchaseService
             }
             else
             {
-                tx.DeletedOn = null;
-                tx.DeletedBy = null;
                 tx.VDate = date;
                 tx.VTime = PakistanTime.CurrentTime;
                 tx.TranType = "in";
@@ -930,7 +924,6 @@ internal class PurchaseService : IPurchaseService
         CancellationToken cancellationToken)
     {
         var gl = await _glRepository.GetAll()
-            .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
             .FirstOrDefaultAsync(x => x.VType == VType && x.VoucherNo == voucherNo && x.VSeq == seq, cancellationToken);
 
         if (gl is null)
@@ -952,8 +945,6 @@ internal class PurchaseService : IPurchaseService
         }
         else
         {
-            gl.DeletedOn = null;
-            gl.DeletedBy = null;
             gl.VDate = date;
             gl.VTime = PakistanTime.CurrentTime;
             gl.DrAccountId = drAccount;

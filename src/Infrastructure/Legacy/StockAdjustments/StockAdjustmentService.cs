@@ -285,7 +285,6 @@ internal class StockAdjustmentService : IStockAdjustmentService
             var resolvedSecUnitId = item?.SecondaryUnitId;
 
             var existing = await _stockAdjDetailRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(
                     x => x.VType == VType && x.VNo == voucherNo && x.Seq == line.Seq,
                     cancellationToken);
@@ -312,8 +311,6 @@ internal class StockAdjustmentService : IStockAdjustmentService
             }
             else
             {
-                existing.DeletedOn = null;
-                existing.DeletedBy = null;
                 existing.CategoryId = line.ItemCategoryCode;
                 existing.ItemId = line.ItemId;
                 existing.QtyIn = line.QtyIn;
@@ -399,7 +396,6 @@ internal class StockAdjustmentService : IStockAdjustmentService
                 : (netQty * line.Rate) + (((line.SecQtyIn ?? 0) - (line.SecQtyOut ?? 0)) * (line.SecRate ?? 0));
             var tranType = (netQty + ((line.SecQtyIn ?? 0) - (line.SecQtyOut ?? 0))) >= 0 ? "in" : "out";
             var tx = await _itemTransactionRepository.GetAll()
-                .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
                 .FirstOrDefaultAsync(x => x.VType == VType && x.VNo == voucherNo && x.Seq == line.Seq, cancellationToken);
 
             if (tx is null)
@@ -430,8 +426,6 @@ internal class StockAdjustmentService : IStockAdjustmentService
             }
             else
             {
-                tx.DeletedOn = null;
-                tx.DeletedBy = null;
                 tx.VDate = date;
                 tx.VTime = PakistanTime.CurrentTime;
                 tx.TranType = tranType;

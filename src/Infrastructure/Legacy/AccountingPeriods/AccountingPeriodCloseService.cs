@@ -811,7 +811,7 @@ internal class AccountingPeriodCloseService : IAccountingPeriodCloseService
 
         var ids = requiredAccounts.Select(x => x.Id).ToList();
         var existing = await _coaRepository.GetAll()
-            .IgnoreQueryFilters()
+            .IgnoreQueryFilters([GlobalQueryFilterConstants.SoftDelete])
             .Where(x => ids.Contains(x.Id))
             .ToListAsync(cancellationToken);
 
