@@ -489,6 +489,29 @@ internal class SaleSupplyService : ISaleSupplyService
             .Where(x => x.VType == VType && x.VoucherNo == voucherNo)
             .ToDictionaryAsync(x => x.VSeq, cancellationToken);
 
+        var customerIds = lines
+            .Select(x => x.CustomerId)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .ToList();
+
+        var parentMap = customerIds.Count > 0
+            ? await _customerDetailRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => customerIds.Contains(x.Id) && !string.IsNullOrWhiteSpace(x.ParentCustomerAccountId))
+                .Select(x => new { x.Id, x.ParentCustomerAccountId })
+                .ToDictionaryAsync(x => x.Id, x => x.ParentCustomerAccountId!, cancellationToken)
+            : new Dictionary<string, string>();
+
+        var subAccountIds = parentMap.Keys.ToList();
+        var subTitleMap = subAccountIds.Count > 0
+            ? await _chartOfAccountRepository.GetAll()
+                .AsNoTracking()
+                .Where(x => subAccountIds.Contains(x.Id))
+                .Select(x => new { x.Id, x.Title })
+                .ToDictionaryAsync(x => x.Id, x => x.Title, cancellationToken)
+            : new Dictionary<string, string>();
+
         foreach (var line in lines)
         {
             var lineCarriage = isWanda ? ((line.SecQty ?? 0) * (line.Carriage ?? 0)) : (line.Carriage ?? 0);
@@ -503,6 +526,19 @@ internal class SaleSupplyService : ISaleSupplyService
                 continue;
             }
 
+            string? parentAccountId = null;
+            var isSub = !string.IsNullOrWhiteSpace(line.CustomerId) && parentMap.TryGetValue(line.CustomerId, out parentAccountId);
+            var effectiveDrAccount = isSub ? parentAccountId! : line.CustomerId;
+            var lineRemarks = description;
+            if (isSub)
+            {
+                var subTitle = subTitleMap.TryGetValue(line.CustomerId, out var title) && !string.IsNullOrWhiteSpace(title)
+                    ? title
+                    : line.CustomerId;
+                var prefix = $"[Sub: {subTitle}]";
+                lineRemarks = string.IsNullOrWhiteSpace(description) ? prefix : $"{prefix} {description}";
+            }
+
             if (gl is null)
             {
                 await _glRepository.AddAsync(new GlEntry
@@ -512,11 +548,11 @@ internal class SaleSupplyService : ISaleSupplyService
                     VoucherNo = voucherNo,
                     VType = VType,
                     VSeq = line.Seq,
-                    DrAccountId = line.CustomerId,
+                    DrAccountId = effectiveDrAccount,
                     CrAccountId = saleSupplyAccount,
                     Amount = amount,
                     NarrationId = narration,
-                    Remarks = description,
+                    Remarks = lineRemarks,
                     Clear = 0
                 }, false);
             }
@@ -524,11 +560,11 @@ internal class SaleSupplyService : ISaleSupplyService
             {
                 gl.VDate = date;
                 gl.VTime = PakistanTime.CurrentTime;
-                gl.DrAccountId = line.CustomerId;
+                gl.DrAccountId = effectiveDrAccount;
                 gl.CrAccountId = saleSupplyAccount;
                 gl.Amount = amount;
                 gl.NarrationId = narration;
-                gl.Remarks = description;
+                gl.Remarks = lineRemarks;
 
                 await _glRepository.UpdateAsync(gl, false);
             }
