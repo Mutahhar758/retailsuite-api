@@ -31,8 +31,11 @@ jobs:
             ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
           Start-Sleep -Seconds 2
 
-          # 2. Copy published files using robocopy with retries
-          robocopy "./publish" "D:\Websites\Retailer_API" /E /R:5 /W:2 /NP /NFL /NDL
+          # 2. Remove web.config from publish output so it can never be deployed or overwritten
+          Remove-Item -Path "./publish/web.config" -Force -ErrorAction SilentlyContinue
+
+          # 3. Copy published files using robocopy with retries (explicitly excluding web.config)
+          robocopy "./publish" "D:\Websites\Retailer_API" /E /XF "web.config" /R:5 /W:2 /NP /NFL /NDL
           if ($LASTEXITCODE -ge 8) {
             throw "Robocopy failed with exit code $LASTEXITCODE"
           } else {
@@ -40,7 +43,7 @@ jobs:
           }
         }
         finally {
-          # 3. Always ensure the App Pool is started back up
+          # 4. Always ensure the App Pool is started back up
           $finalState = (Get-WebAppPoolState -Name "Retailer" -ErrorAction SilentlyContinue).Value
           if ($finalState -ne 'Started') {
             Start-WebAppPool -Name "Retailer" -ErrorAction SilentlyContinue
