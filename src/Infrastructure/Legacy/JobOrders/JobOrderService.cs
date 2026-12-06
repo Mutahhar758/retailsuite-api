@@ -407,6 +407,109 @@ internal class JobOrderService : IJobOrderService
         return joVNo;
     }
 
+    public async Task<string> CreateFromPurchaseOrderAsync(
+        string purchaseOrderVNo,
+        CreateJobOrderFromPurchaseOrderRequest? request,
+        CancellationToken cancellationToken)
+    {
+        var po = await _purchaseOrderRepo.GetAll()
+            .Include(x => x.Account)
+            .Include(x => x.Details)
+            .FirstOrDefaultAsync(x => x.VType == "PO" && x.VNo == purchaseOrderVNo, cancellationToken)
+            ?? throw new NotFoundException($"Purchase Order {purchaseOrderVNo} not found.");
+
+        if (po.Status == OrderStatus.Cancelled)
+            throw new ConflictException("Cannot create a Job Order from a cancelled Purchase Order.");
+
+        if (!string.IsNullOrWhiteSpace(po.JobOrderVNo))
+            throw new ConflictException($"Purchase Order {purchaseOrderVNo} is already linked to Job Order {po.JobOrderVNo}.");
+
+        decimal totalQty = po.Details.Sum(d => d.Qty);
+        decimal totalReceived = po.Details.Sum(d => d.ReceivedQty);
+        string initialStage = totalQty > 0 && totalReceived >= totalQty
+            ? "Goods Received"
+            : "Procurement / PO Raised";
+
+        string voucherNo = await GenerateNextVoucherNoAsync(cancellationToken);
+        int initialProgress = totalQty > 0
+            ? (int)Math.Min(40, Math.Round((totalReceived / totalQty) * 40m))
+            : 0;
+
+        bool isApprovedOrActive = po.Status == OrderStatus.Approved ||
+                                  po.Status == OrderStatus.PartiallyFulfilled ||
+                                  po.Status == OrderStatus.Completed;
+
+        var jo = new JobOrder
+        {
+            VDate = PakistanTime.Today,
+            VTime = PakistanTime.CurrentTime,
+            VType = VType,
+            VNo = voucherNo,
+            Title = !string.IsNullOrWhiteSpace(request?.Title)
+                ? request.Title.Trim()
+                : $"Procurement & Fulfillment for PO-{po.VNo} ({po.Account?.Title ?? po.AccountId})",
+            CustomerAccountId = request?.CustomerAccountId,
+            AssignedToHrId = request?.AssignedToHrId,
+            Priority = request?.Priority ?? JobOrderPriority.Normal,
+            StartDate = request?.StartDate ?? PakistanTime.Today,
+            TargetDeliveryDate = request?.TargetDeliveryDate ?? po.ExpectedDate,
+            Status = isApprovedOrActive ? JobOrderStatus.InProgress : JobOrderStatus.Draft,
+            CurrentStage = initialStage,
+            ProgressPercent = initialProgress,
+            ApprovedBy = isApprovedOrActive ? GetActorName() : null,
+            ApprovedOn = isApprovedOrActive ? PakistanTime.Now : null,
+            Remarks = request?.Remarks ?? po.Remarks,
+            Details = po.Details.OrderBy(d => d.Seq).Select(d => new JobOrderItem
+            {
+                VType = VType,
+                VNo = voucherNo,
+                Seq = d.Seq,
+                ItemId = d.ItemId,
+                UnitId = d.UnitId,
+                OrderedQty = d.Qty,
+                ProcuredQty = d.Qty,
+                ReceivedQty = d.ReceivedQty,
+                DeliveredQty = 0,
+                SaleRate = 0,
+                EstimatedCostRate = d.Rate,
+                Remarks = d.Remarks
+            }).ToList(),
+            ProgressLogs =
+            [
+                new JobOrderProgressLog
+                {
+                    LogDate = PakistanTime.Now,
+                    Stage = initialStage,
+                    ProgressPercent = initialProgress,
+                    EventType = "Created",
+                    LinkedVType = "PO",
+                    LinkedVNo = po.VNo,
+                    Remarks = $"Job Order created from Purchase Order {po.VNo}.",
+                    LoggedBy = GetActorName()
+                }
+            ]
+        };
+
+        await _jobOrderRepo.AddAsync(jo, false);
+
+        po.JobOrderVNo = voucherNo;
+        await _purchaseOrderRepo.UpdateAsync(po, false);
+
+        // Link any already-received purchases from this PO to the new Job Order
+        var existingPurchases = await _purchaseMasterRepo.GetAll()
+            .Where(p => p.VType == "PU" && p.PurchaseOrderVNo == purchaseOrderVNo && p.JobOrderVNo == null)
+            .ToListAsync(cancellationToken);
+
+        foreach (var pu in existingPurchases)
+        {
+            pu.JobOrderVNo = voucherNo;
+            await _purchaseMasterRepo.UpdateAsync(pu, false);
+        }
+
+        await _jobOrderRepo.SaveChangesAsync(cancellationToken);
+        return voucherNo;
+    }
+
     public async Task UpdateAsync(string voucherNo, JobOrderUpdateRequest request, CancellationToken cancellationToken)
     {
         var jo = await _jobOrderRepo.GetAll()

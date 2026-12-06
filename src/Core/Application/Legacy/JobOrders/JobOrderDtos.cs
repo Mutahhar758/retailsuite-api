@@ -156,6 +156,11 @@ public class CreateJobOrderFromSaleOrderRequest
     public string? Remarks { get; set; }
 }
 
+public class CreateJobOrderFromPurchaseOrderRequest : CreateJobOrderFromSaleOrderRequest
+{
+    public string? CustomerAccountId { get; set; }
+}
+
 public class JobOrderStageUpdateRequest
 {
     public string Stage { get; set; } = default!;

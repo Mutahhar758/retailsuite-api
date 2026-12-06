@@ -59,6 +59,18 @@ public class JobOrdersController : VersionNeutralApiController
         return voucherNo.ToInformationResponse("Job Order created from Sale Order.");
     }
 
+    [HttpPost("from-purchase-order/{purchaseOrderVNo}")]
+    [MustHavePermission(AppAction.Create, AppResource.JobOrders)]
+    [OpenApiOperation("Create a job order pre-populated from an existing Purchase Order.", "")]
+    public async Task<HttpResponseDto<string>> CreateFromPurchaseOrderAsync(
+        string purchaseOrderVNo,
+        [FromBody] CreateJobOrderFromPurchaseOrderRequest? request,
+        CancellationToken cancellationToken)
+    {
+        var voucherNo = await _service.CreateFromPurchaseOrderAsync(purchaseOrderVNo, request, cancellationToken);
+        return voucherNo.ToInformationResponse("Job Order created from Purchase Order.");
+    }
+
     [HttpPut("{voucherNo}")]
     [MustHavePermission(AppAction.Update, AppResource.JobOrders)]
     [OpenApiOperation("Update an existing job order.", "")]
