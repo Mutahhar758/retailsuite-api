@@ -4,13 +4,13 @@ namespace Retailer.Application.Legacy.Dashboards;
 
 public interface IDashboardService : ITransientService
 {
-    Task<DashboardStatsDto> GetStatsAsync(CancellationToken cancellationToken);
-    Task<List<SalesTrendDto>> GetSalesTrendAsync(CancellationToken cancellationToken);
-    Task<List<CashFlowTrendDto>> GetCashFlowTrendAsync(CancellationToken cancellationToken);
-    Task<List<ExpenseCategoryDto>> GetExpensesByCategoryAsync(CancellationToken cancellationToken);
-    Task<List<RecentExpenseDto>> GetRecentExpensesAsync(CancellationToken cancellationToken);
-    Task<List<StockStatusDto>> GetStockStatusAsync(CancellationToken cancellationToken);
-    Task<List<RecentPaymentDto>> GetRecentPaymentsAsync(CancellationToken cancellationToken);
+    Task<DashboardStatsDto> GetStatsAsync(DateOnly? fromDate, DateOnly? toDate, CancellationToken cancellationToken);
+    Task<List<SalesTrendDto>> GetSalesTrendAsync(DateOnly? fromDate, DateOnly? toDate, string? granularity, CancellationToken cancellationToken);
+    Task<List<CashFlowTrendDto>> GetCashFlowTrendAsync(DateOnly? fromDate, DateOnly? toDate, string? granularity, CancellationToken cancellationToken);
+    Task<List<ExpenseCategoryDto>> GetExpensesByCategoryAsync(DateOnly? fromDate, DateOnly? toDate, CancellationToken cancellationToken);
+    Task<List<RecentExpenseDto>> GetRecentExpensesAsync(DateOnly? fromDate, DateOnly? toDate, CancellationToken cancellationToken);
+    Task<List<StockStatusDto>> GetStockStatusAsync(DateOnly? toDate, CancellationToken cancellationToken);
+    Task<List<RecentPaymentDto>> GetRecentPaymentsAsync(DateOnly? fromDate, DateOnly? toDate, CancellationToken cancellationToken);
 }
 
 public class DashboardStatsDto
