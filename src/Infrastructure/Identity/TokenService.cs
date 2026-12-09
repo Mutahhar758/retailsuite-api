@@ -93,12 +93,49 @@ internal class TokenService : ITokenService
         return await GenerateTokensAndUpdateUserAsync(user, request.DeviceId!, request.FcmToken!, request.AppVersion!, request.DeviceName);
     }
 
+    private static readonly TimeZoneInfo PakistanTimeZone = ResolvePakistanTimeZone();
+
+    private static TimeZoneInfo ResolvePakistanTimeZone()
+    {
+        if (TimeZoneInfo.TryFindSystemTimeZoneById("Asia/Karachi", out var tz))
+        {
+            return tz;
+        }
+
+        if (TimeZoneInfo.TryFindSystemTimeZoneById("Pakistan Standard Time", out tz))
+        {
+            return tz;
+        }
+
+        return TimeZoneInfo.CreateCustomTimeZone(
+            "PKT",
+            TimeSpan.FromHours(5),
+            "Pakistan Standard Time",
+            "Pakistan Standard Time");
+    }
+
+    private const int SessionExpiryHourPkt = 4;
+    private static readonly TimeSpan MinimumSessionDuration = TimeSpan.FromHours(1);
+
+    private static DateTime GetNextSessionExpiryUtc()
+    {
+        DateTime nowPkt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, PakistanTimeZone);
+        DateTime nextExpiryPkt = nowPkt.Date.AddHours(SessionExpiryHourPkt);
+        if (nextExpiryPkt - nowPkt < MinimumSessionDuration)
+        {
+            nextExpiryPkt = nextExpiryPkt.AddDays(1);
+        }
+
+        return TimeZoneInfo.ConvertTimeToUtc(nextExpiryPkt, PakistanTimeZone);
+    }
+
     public async Task<TokenResponseDto> GenerateTokensAndUpdateUserAsync(ApplicationUser user, string deviceId, string fcmToken, string appVersion, string deviceName)
     {
-        string token = await GenerateJwtAsync(user);
+        DateTime expiresAtUtc = GetNextSessionExpiryUtc();
+        string token = await GenerateJwtAsync(user, expiresAtUtc);
         user.RefreshToken = GenerateRefreshToken();
-        user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(_jwtSettings.RefreshTokenExpirationInDays);
-        await _sessionService.CreateSessionAsync(user.Id, DateTime.UtcNow.AddMinutes(_jwtSettings.TokenExpirationInMinutes), token, deviceId, fcmToken, appVersion, deviceName);
+        user.RefreshTokenExpiryTime = expiresAtUtc;
+        await _sessionService.CreateSessionAsync(user.Id, expiresAtUtc, token, deviceId, fcmToken, appVersion, deviceName);
         await _userManager.UpdateAsync(user);
 
         return new TokenResponseDto
@@ -110,8 +147,8 @@ internal class TokenService : ITokenService
         };
     }
 
-    private async Task<string> GenerateJwtAsync(ApplicationUser user) =>
-        GenerateEncryptedToken(GetSigningCredentials(), await GetClaimsAsync(user));
+    private async Task<string> GenerateJwtAsync(ApplicationUser user, DateTime expiresAtUtc) =>
+        GenerateEncryptedToken(GetSigningCredentials(), await GetClaimsAsync(user), expiresAtUtc);
 
     private async Task<IEnumerable<Claim>> GetClaimsAsync(ApplicationUser user)
     {
@@ -152,11 +189,11 @@ internal class TokenService : ITokenService
         return Convert.ToBase64String(randomNumber);
     }
 
-    private string GenerateEncryptedToken(SigningCredentials signingCredentials, IEnumerable<Claim> claims)
+    private string GenerateEncryptedToken(SigningCredentials signingCredentials, IEnumerable<Claim> claims, DateTime expiresAtUtc)
     {
         var token = new JwtSecurityToken(
            claims: claims,
-           expires: DateTime.UtcNow.AddMinutes(_jwtSettings.TokenExpirationInMinutes),
+           expires: expiresAtUtc,
            signingCredentials: signingCredentials);
         var tokenHandler = new JwtSecurityTokenHandler();
         return tokenHandler.WriteToken(token);
