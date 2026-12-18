@@ -148,7 +148,7 @@ internal class PayrollDisbursementService : IPayrollDisbursementService
                 DrAccountId = payableAccountId,
                 CrAccountId = request.SourceAccountId.Trim(),
                 Amount = remaining,
-                NarrationId = " ",
+                NarrationId = null,
                 Remarks = $"Salary Disbursement {disbursementNo} ({run.RunNo}) - {item.EmployeeName}",
                 Clear = 1
             }, false);

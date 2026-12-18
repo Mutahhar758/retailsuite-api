@@ -295,7 +295,7 @@ internal class PayrollService : IPayrollService
                 DrAccountId = line.ExpenseAccount,
                 CrAccountId = line.PayableAccount,
                 Amount = line.NetSalary,
-                NarrationId = " ",
+                NarrationId = null,
                 Remarks = string.IsNullOrWhiteSpace(line.Remarks) ? request.Description : line.Remarks,
                 Clear = 1
             }, false);
@@ -307,7 +307,7 @@ internal class PayrollService : IPayrollService
             gl.DrAccountId = line.ExpenseAccount;
             gl.CrAccountId = line.PayableAccount;
             gl.Amount = line.NetSalary;
-            gl.NarrationId = " ";
+            gl.NarrationId = null;
             gl.Remarks = request.Description;
             gl.Clear = 1;
 

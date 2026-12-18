@@ -571,7 +571,7 @@ internal class PayrollRunService : IPayrollRunService
                 DrAccountId = line.DrAccountId,
                 CrAccountId = line.CrAccountId,
                 Amount = line.Amount,
-                NarrationId = " ",
+                NarrationId = null,
                 Remarks = line.Remarks,
                 Clear = 1
             }, false);
@@ -665,7 +665,7 @@ internal class PayrollRunService : IPayrollRunService
                 DrAccountId = entry.CrAccountId,
                 CrAccountId = entry.DrAccountId,
                 Amount = entry.Amount,
-                NarrationId = " ",
+                NarrationId = null,
                 Remarks = $"REVERSAL of PR-{run.GlVoucherNo} ({run.RunNo}): {reason}",
                 Clear = 1
             }, false);

@@ -213,7 +213,7 @@ internal class EmployeeLoanService : IEmployeeLoanService
             DrAccountId = receivableAccount,
             CrAccountId = request.DisbursementAccountId.Trim(),
             Amount = loan.PrincipalAmount,
-            NarrationId = " ",
+            NarrationId = null,
             Remarks = string.IsNullOrWhiteSpace(request.Remarks)
                 ? $"Employee {loan.LoanType} disbursement {loan.LoanNo} - {loan.HrInfo?.Name}"
                 : request.Remarks.Trim(),
@@ -322,7 +322,7 @@ internal class EmployeeLoanService : IEmployeeLoanService
                 DrAccountId = request.SettlementAccountId.Trim(),
                 CrAccountId = receivableAccount,
                 Amount = schedule.ScheduledAmount,
-                NarrationId = " ",
+                NarrationId = null,
                 Remarks = string.IsNullOrWhiteSpace(request.Remarks)
                     ? $"Manual loan settlement {loan.LoanNo} #{schedule.InstallmentNo} - {loan.HrInfo?.Name}"
                     : request.Remarks.Trim(),
