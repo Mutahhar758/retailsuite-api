@@ -9,4 +9,5 @@ public class VendorBillBatchFilter
     public string? Layout { get; set; }
     public bool? QrEnabled { get; set; }
     public bool? IsWandaLayout { get; set; }
+    public bool WithoutBalance { get; set; }
 }

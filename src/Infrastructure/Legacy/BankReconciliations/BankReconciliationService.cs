@@ -138,7 +138,7 @@ internal class BankReconciliationService : IBankReconciliationService
             query = query.Where(x => x.Clear == 1);
 
         return await query
-            .Select(x => x.DrAccountId == account ? x.Amount : -x.Amount)
+            .Select(x => (x.DrAccountId == account ? x.Amount : 0m) - (x.CrAccountId == account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
     }
 }

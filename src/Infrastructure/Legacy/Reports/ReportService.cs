@@ -116,7 +116,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                 && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) < filter.FromDate))
-            .Select(x => x.DrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.DrAccountId == filter.Account ? x.Amount : 0m) - (x.CrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         var entries = await _glRepository.GetAll()
@@ -268,7 +268,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                 && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) < filter.FromDate))
-            .Select(x => x.DrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.DrAccountId == filter.Account ? x.Amount : 0m) - (x.CrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         var entries = await _glRepository.GetAll()
@@ -1703,7 +1703,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                         && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) < filter.FromDate))
-            .Select(x => x.DrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.DrAccountId == filter.Account ? x.Amount : 0m) - (x.CrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         var receipts = await _glRepository.GetAll()
@@ -1728,7 +1728,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                         && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) <= filter.ToDate))
-            .Select(x => x.DrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.DrAccountId == filter.Account ? x.Amount : 0m) - (x.CrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         decimal totalSales = lines.Sum(x => x.Amount);
@@ -2113,7 +2113,7 @@ internal partial class ReportService : IReportService
                 .AsNoTracking()
                 .Where(x => (x.DrAccountId == linkedMainAccountId || x.CrAccountId == linkedMainAccountId)
                             && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) <= filter.ToDate))
-                .Select(x => x.DrAccountId == linkedMainAccountId ? x.Amount : -x.Amount)
+                .Select(x => (x.DrAccountId == linkedMainAccountId ? x.Amount : 0m) - (x.CrAccountId == linkedMainAccountId ? x.Amount : 0m))
                 .SumAsync(cancellationToken);
         }
 
@@ -2253,7 +2253,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                         && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) < filter.FromDate))
-            .Select(x => x.DrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.DrAccountId == filter.Account ? x.Amount : 0m) - (x.CrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         var receipts = await _glRepository.GetAll()
@@ -2278,7 +2278,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                         && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) <= filter.ToDate))
-            .Select(x => x.DrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.DrAccountId == filter.Account ? x.Amount : 0m) - (x.CrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         decimal totalSales = saleLines.Sum(x => x.Amount) + supplyLines.Sum(x => x.Amount);
@@ -2374,6 +2374,7 @@ internal partial class ReportService : IReportService
             Layout = layout,
             IsWandaLayout = true,
             EnableCarriage = enableCarriage,
+            WithoutBalance = filter.WithoutBalance,
             ThankyouLine = thankYou,
             QrPayment = new QrPaymentInfo
             {
@@ -2448,7 +2449,8 @@ internal partial class ReportService : IReportService
                     DateBasis = filter.DateBasis,
                     Layout = filter.Layout,
                     QrEnabled = qrEnabled,
-                    IsWandaLayout = true
+                    IsWandaLayout = true,
+                    WithoutBalance = filter.WithoutBalance
                 };
 
                 var billResponse = await GetWandaCustomerBillAsync(billFilter, cancellationToken);
@@ -2456,7 +2458,7 @@ internal partial class ReportService : IReportService
                 if (filter.OnlyWithActivity)
                 {
                     bool hasTransactions = billResponse.Lines.Count > 0;
-                    bool hasBalance = Math.Abs(billResponse.Summary.Balance) > 0.01m || Math.Abs(billResponse.Summary.PreviousBalance) > 0.01m;
+                    bool hasBalance = !filter.WithoutBalance && (Math.Abs(billResponse.Summary.Balance) > 0.01m || Math.Abs(billResponse.Summary.PreviousBalance) > 0.01m);
                     if (!hasTransactions && !hasBalance)
                     {
                         continue;
@@ -2488,6 +2490,7 @@ internal partial class ReportService : IReportService
                     ClosingBalance = billResponse.Summary.Balance,
                     Layout = layout,
                     IsWandaLayout = true,
+                    WithoutBalance = filter.WithoutBalance,
                     ThankyouLine = thankYou,
                     QrPayment = new QrPaymentInfo
                     {
@@ -2657,7 +2660,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                         && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) < filter.FromDate))
-            .Select(x => x.CrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.CrAccountId == filter.Account ? x.Amount : 0m) - (x.DrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         var payments = await _glRepository.GetAll()
@@ -2682,7 +2685,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                         && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) <= filter.ToDate))
-            .Select(x => x.CrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.CrAccountId == filter.Account ? x.Amount : 0m) - (x.DrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         decimal totalPurchases = lines.Sum(x => x.Amount);
@@ -3048,7 +3051,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                         && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) < filter.FromDate))
-            .Select(x => x.CrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.CrAccountId == filter.Account ? x.Amount : 0m) - (x.DrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         var payments = await _glRepository.GetAll()
@@ -3073,7 +3076,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == filter.Account || x.CrAccountId == filter.Account)
                         && (x.VType == "Op" || (useClearingDate ? (x.ClearingDate ?? x.VDate) : x.VDate) <= filter.ToDate))
-            .Select(x => x.CrAccountId == filter.Account ? x.Amount : -x.Amount)
+            .Select(x => (x.CrAccountId == filter.Account ? x.Amount : 0m) - (x.DrAccountId == filter.Account ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         decimal totalPurchases = purchaseLines.Sum(x => x.Amount);
@@ -3144,7 +3147,8 @@ internal partial class ReportService : IReportService
             Payment = billResponse.Summary.Payment,
             ClosingBalance = billResponse.Summary.Balance,
             Layout = layout,
-            IsWandaLayout = true
+            IsWandaLayout = true,
+            WithoutBalance = filter.WithoutBalance
         };
 
         var doc = new WandaVendorBillDocument(header, billResponse.Lines);
@@ -3198,7 +3202,8 @@ internal partial class ReportService : IReportService
                     ToDate = filter.ToDate,
                     DateBasis = filter.DateBasis,
                     Layout = filter.Layout,
-                    IsWandaLayout = true
+                    IsWandaLayout = true,
+                    WithoutBalance = filter.WithoutBalance
                 };
 
                 var billResponse = await GetWandaVendorBillAsync(billFilter, cancellationToken);
@@ -3226,7 +3231,8 @@ internal partial class ReportService : IReportService
                     Payment = billResponse.Summary.Payment,
                     ClosingBalance = billResponse.Summary.Balance,
                     Layout = layout,
-                    IsWandaLayout = true
+                    IsWandaLayout = true,
+                    WithoutBalance = filter.WithoutBalance
                 };
 
                 batchList.Add((header, billResponse.Lines));
@@ -3362,7 +3368,7 @@ internal partial class ReportService : IReportService
         .AsNoTracking()
         .Where(x => (x.DrAccountId == master.AccountId || x.CrAccountId == master.AccountId)
                     && (x.VType == "Op" || x.VDate <= master.VDate))
-        .Select(x => x.DrAccountId == master.AccountId ? x.Amount : -x.Amount)
+        .Select(x => (x.DrAccountId == master.AccountId ? x.Amount : 0m) - (x.CrAccountId == master.AccountId ? x.Amount : 0m))
         .SumAsync(cancellationToken);
 
         var accAddress = await _customerDetailRepository.GetAll()
@@ -3788,7 +3794,7 @@ internal partial class ReportService : IReportService
             .AsNoTracking()
             .Where(x => (x.DrAccountId == master.AccountId || x.CrAccountId == master.AccountId)
                         && (x.VType == "Op" || x.VDate <= master.VDate))
-            .Select(x => x.DrAccountId == master.AccountId ? x.Amount : -x.Amount)
+            .Select(x => (x.DrAccountId == master.AccountId ? x.Amount : 0m) - (x.CrAccountId == master.AccountId ? x.Amount : 0m))
             .SumAsync(cancellationToken);
 
         var accAddress = await _vendorApiAddressLookup(master.AccountId, cancellationToken);

@@ -33,4 +33,5 @@ public class VendorBillHeader
     public VendorBillPrintLayout Layout { get; set; } = VendorBillPrintLayout.A4Sheet;
     public bool IsWandaLayout { get; set; }
     public bool EnableCarriage { get; set; }
+    public bool WithoutBalance { get; set; }
 }

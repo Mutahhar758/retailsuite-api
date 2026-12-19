@@ -62,7 +62,7 @@ public class WandaVendorBillDocument : IDocument
                     .FontSize(18).Bold().FontColor(Colors.Black);
 
                 // 2. Report Subtitle
-                col.Item().AlignCenter().PaddingTop(2).Text("VENDOR BILL & STATEMENT")
+                col.Item().AlignCenter().PaddingTop(2).Text(_header.WithoutBalance ? "VENDOR BILL" : "VENDOR BILL & STATEMENT")
                     .FontSize(11).Bold().FontColor(Colors.Black);
 
                 // 3. Vendor Info, Date Range, Previous Balance
@@ -82,11 +82,14 @@ public class WandaVendorBillDocument : IDocument
                         });
                     });
 
-                    metaRow.AutoItem().AlignRight().Text(t =>
+                    if (!_header.WithoutBalance)
                     {
-                        t.Span("Previous Balance: ").Bold();
-                        t.Span($"Rs. {previousBal:N2}").SemiBold();
-                    });
+                        metaRow.AutoItem().AlignRight().Text(t =>
+                        {
+                            t.Span("Previous Balance: ").Bold();
+                            t.Span($"Rs. {previousBal:N2}").SemiBold();
+                        });
+                    }
                 });
 
                 col.Item().PaddingTop(8);
@@ -107,8 +110,11 @@ public class WandaVendorBillDocument : IDocument
                             columns.ConstantColumn(36); // Carriage
                         columns.ConstantColumn(36);   // Add/Less
                         columns.ConstantColumn(50);   // Amount
-                        columns.ConstantColumn(44);   // Payment Date
-                        columns.ConstantColumn(48);   // Payment Amount
+                        if (!_header.WithoutBalance)
+                        {
+                            columns.ConstantColumn(44);   // Payment Date
+                            columns.ConstantColumn(48);   // Payment Amount
+                        }
                     });
 
                     table.Header(header =>
@@ -127,8 +133,11 @@ public class WandaVendorBillDocument : IDocument
                             header.Cell().Element(WandaHeaderCell).AlignCenter().Text("Carriage").Bold().FontSize(7.5f);
                         header.Cell().Element(WandaHeaderCell).AlignCenter().Text("Add/Less").Bold().FontSize(7.5f);
                         header.Cell().Element(WandaHeaderCell).AlignCenter().Text("Amount").Bold().FontSize(7.5f);
-                        header.Cell().Element(WandaHeaderCell).AlignCenter().Text("Payment Date").Bold().FontSize(6.8f);
-                        header.Cell().Element(WandaHeaderCell).AlignCenter().Text("Payment Amt").Bold().FontSize(6.8f);
+                        if (!_header.WithoutBalance)
+                        {
+                            header.Cell().Element(WandaHeaderCell).AlignCenter().Text("Payment Date").Bold().FontSize(6.8f);
+                            header.Cell().Element(WandaHeaderCell).AlignCenter().Text("Payment Amt").Bold().FontSize(6.8f);
+                        }
                     });
 
                     IContainer WandaBodyCell(IContainer c) =>
@@ -136,7 +145,8 @@ public class WandaVendorBillDocument : IDocument
 
                     if (_items.Count == 0)
                     {
-                        table.Cell().ColumnSpan((uint)(_header.EnableCarriage ? 12 : 11)).Element(WandaBodyCell).AlignCenter().PaddingVertical(12)
+                        int colCount = (_header.EnableCarriage ? 10 : 9) + (_header.WithoutBalance ? 0 : 2);
+                        table.Cell().ColumnSpan((uint)colCount).Element(WandaBodyCell).AlignCenter().PaddingVertical(12)
                             .Text("No transactions in period").Italic().FontSize(8.5f);
                     }
                     else
@@ -158,8 +168,11 @@ public class WandaVendorBillDocument : IDocument
                                 table.Cell().Element(WandaBodyCell).AlignRight().Text(line.Carriage != 0 ? $"{line.Carriage:N0}" : "0").FontSize(8f);
                             table.Cell().Element(WandaBodyCell).AlignRight().Text(line.AddLess != 0 ? $"{line.AddLess:N0}" : "0").FontSize(8f);
                             table.Cell().Element(WandaBodyCell).AlignRight().Text(line.Amount.ToString("#,##0;(#,##0);0")).Bold().FontSize(8f);
-                            table.Cell().Element(WandaBodyCell).AlignCenter().Text(line.ReceiptDate.HasValue ? $"{line.ReceiptDate.Value:dd/MM/yy}" : string.Empty).FontSize(7.5f);
-                            table.Cell().Element(WandaBodyCell).AlignRight().Text(line.ReceiptAmount.HasValue && line.ReceiptAmount.Value != 0 ? $"{line.ReceiptAmount.Value:N0}" : string.Empty).FontSize(8f);
+                            if (!_header.WithoutBalance)
+                            {
+                                table.Cell().Element(WandaBodyCell).AlignCenter().Text(line.ReceiptDate.HasValue ? $"{line.ReceiptDate.Value:dd/MM/yy}" : string.Empty).FontSize(7.5f);
+                                table.Cell().Element(WandaBodyCell).AlignRight().Text(line.ReceiptAmount.HasValue && line.ReceiptAmount.Value != 0 ? $"{line.ReceiptAmount.Value:N0}" : string.Empty).FontSize(8f);
+                            }
                         }
                     }
                 });
@@ -192,12 +205,15 @@ public class WandaVendorBillDocument : IDocument
                     // Column 2: Bill Breakdown
                     summaryRow.RelativeItem(1.0f).BorderLeft(1f).BorderColor(Colors.Black).PaddingHorizontal(10).Column(c2 =>
                     {
-                        c2.Item().Row(r =>
+                        if (!_header.WithoutBalance)
                         {
-                            r.RelativeItem().Text("Previous Balance:").FontSize(8.5f);
-                            r.AutoItem().Text(previousBal.ToString("#,##0.00")).Bold().FontSize(8.5f);
-                        });
-                        c2.Item().PaddingTop(2).Row(r =>
+                            c2.Item().Row(r =>
+                            {
+                                r.RelativeItem().Text("Previous Balance:").FontSize(8.5f);
+                                r.AutoItem().Text(previousBal.ToString("#,##0.00")).Bold().FontSize(8.5f);
+                            });
+                        }
+                        c2.Item().PaddingTop(_header.WithoutBalance ? 0 : 2).Row(r =>
                         {
                             r.RelativeItem().Text("Total Purchases:").FontSize(8.5f);
                             r.AutoItem().Text(_header.TotalPurchases.ToString("#,##0.00")).Bold().FontSize(8.5f);
@@ -228,38 +244,53 @@ public class WandaVendorBillDocument : IDocument
                             });
                         }
 
-                        c2.Item().PaddingTop(2).Row(r =>
+                        if (_header.WithoutBalance)
                         {
-                            r.RelativeItem().Text("Net Bill:").FontSize(8.5f);
-                            r.AutoItem().Text(totalBill.ToString("#,##0.00")).Bold().FontSize(8.5f);
-                        });
-
-                        c2.Item().PaddingVertical(4).LineHorizontal(1f).LineColor(Colors.Black);
-
-                        c2.Item().Row(r =>
+                            c2.Item().PaddingVertical(4).LineHorizontal(1.5f).LineColor(Colors.Black);
+                            c2.Item().Row(r =>
+                            {
+                                r.RelativeItem().Text("Current Bill:").Bold().FontSize(9.5f);
+                                r.AutoItem().Text(totalBill.ToString("#,##0.00")).Bold().FontSize(10.5f);
+                            });
+                        }
+                        else
                         {
-                            r.RelativeItem().Text("Grand Total:").Bold().FontSize(9f);
-                            r.AutoItem().Text(grandTotal.ToString("#,##0.00")).Bold().FontSize(9f);
-                        });
+                            c2.Item().PaddingTop(2).Row(r =>
+                            {
+                                r.RelativeItem().Text("Net Bill:").FontSize(8.5f);
+                                r.AutoItem().Text(totalBill.ToString("#,##0.00")).Bold().FontSize(8.5f);
+                            });
+
+                            c2.Item().PaddingVertical(4).LineHorizontal(1f).LineColor(Colors.Black);
+
+                            c2.Item().Row(r =>
+                            {
+                                r.RelativeItem().Text("Grand Total:").Bold().FontSize(9f);
+                                r.AutoItem().Text(grandTotal.ToString("#,##0.00")).Bold().FontSize(9f);
+                            });
+                        }
                     });
 
                     // Column 3: Payments & Net Balance
-                    summaryRow.RelativeItem(1.0f).BorderLeft(1f).BorderColor(Colors.Black).PaddingLeft(10).Column(c3 =>
+                    if (!_header.WithoutBalance)
                     {
-                        c3.Item().Row(r =>
+                        summaryRow.RelativeItem(1.0f).BorderLeft(1f).BorderColor(Colors.Black).PaddingLeft(10).Column(c3 =>
                         {
-                            r.RelativeItem().Text("Payments Made:").FontSize(8.5f);
-                            r.AutoItem().Text(payments.ToString("#,##0.00")).Bold().FontSize(8.5f);
-                        });
+                            c3.Item().Row(r =>
+                            {
+                                r.RelativeItem().Text("Payments Made:").FontSize(8.5f);
+                                r.AutoItem().Text(payments.ToString("#,##0.00")).Bold().FontSize(8.5f);
+                            });
 
-                        c3.Item().PaddingVertical(5).LineHorizontal(1.5f).LineColor(Colors.Black);
+                            c3.Item().PaddingVertical(5).LineHorizontal(1.5f).LineColor(Colors.Black);
 
-                        c3.Item().Row(r =>
-                        {
-                            r.RelativeItem().Text("Net Payable:").Bold().FontSize(9.5f);
-                            r.AutoItem().Text(netBalance.ToString("#,##0")).Bold().FontSize(10.5f);
+                            c3.Item().Row(r =>
+                            {
+                                r.RelativeItem().Text("Net Payable:").Bold().FontSize(9.5f);
+                                r.AutoItem().Text(netBalance.ToString("#,##0")).Bold().FontSize(10.5f);
+                            });
                         });
-                    });
+                    }
                 });
 
                 // 6. Footer
@@ -298,7 +329,7 @@ public class WandaVendorBillDocument : IDocument
                     col.Item().AlignCenter().PaddingTop(1).Text($"Tel: {_header.CompanyPhone}").FontSize(8f).SemiBold();
 
                 col.Item().PaddingVertical(2).LineHorizontal(1f).LineColor(Colors.Black);
-                col.Item().AlignCenter().Text("VENDOR BILL & STATEMENT").FontSize(9f).Bold();
+                col.Item().AlignCenter().Text(_header.WithoutBalance ? "VENDOR BILL" : "VENDOR BILL & STATEMENT").FontSize(9f).Bold();
 
                 // Vendor Meta
                 col.Item().PaddingTop(2).Row(r =>
@@ -376,27 +407,54 @@ public class WandaVendorBillDocument : IDocument
                     r.RelativeItem().Text("Total Qty (Kg / Bags):").FontSize(8f).SemiBold();
                     r.AutoItem().Text($"{totalPurchKg:N0} Kg / {totalPurchBags:N0} Bags").FontSize(8f).SemiBold();
                 });
-                col.Item().Row(r =>
-                {
-                    r.RelativeItem().Text("Previous Balance:").FontSize(8.5f).SemiBold();
-                    r.AutoItem().Text($"{previousBal:N0}").FontSize(8.5f).SemiBold();
-                });
-
-                if (payments != 0)
+                if (_header.TotalPurchaseReturns > 0)
                 {
                     col.Item().Row(r =>
                     {
-                        r.RelativeItem().Text("Payments Made:").FontSize(8.5f).SemiBold();
-                        r.AutoItem().Text($"({payments:N0})").FontSize(8.5f).SemiBold();
+                        r.RelativeItem().Text("Less Purch Returns:").FontSize(8f).SemiBold();
+                        r.AutoItem().Text($"({_header.TotalPurchaseReturns:N0})").FontSize(8f).SemiBold();
                     });
+                }
+                if (_header.TotalSales > 0)
+                {
+                    col.Item().Row(r =>
+                    {
+                        r.RelativeItem().Text("Less Sales:").FontSize(8f).SemiBold();
+                        r.AutoItem().Text($"({_header.TotalSales:N0})").FontSize(8f).SemiBold();
+                    });
+                }
+                if (_header.TotalSaleReturns > 0)
+                {
+                    col.Item().Row(r =>
+                    {
+                        r.RelativeItem().Text("Add Sale Returns:").FontSize(8f).SemiBold();
+                        r.AutoItem().Text($"{_header.TotalSaleReturns:N0}").FontSize(8f).SemiBold();
+                    });
+                }
+                if (!_header.WithoutBalance)
+                {
+                    col.Item().Row(r =>
+                    {
+                        r.RelativeItem().Text("Previous Balance:").FontSize(8.5f).SemiBold();
+                        r.AutoItem().Text($"{previousBal:N0}").FontSize(8.5f).SemiBold();
+                    });
+
+                    if (payments != 0)
+                    {
+                        col.Item().Row(r =>
+                        {
+                            r.RelativeItem().Text("Payments Made:").FontSize(8.5f).SemiBold();
+                            r.AutoItem().Text($"({payments:N0})").FontSize(8.5f).SemiBold();
+                        });
+                    }
                 }
 
                 col.Item().PaddingTop(1).LineHorizontal(0.75f).LineColor(Colors.Black);
 
                 col.Item().PaddingTop(2).Row(r =>
                 {
-                    r.RelativeItem().Text("NET PAYABLE:").Bold().FontSize(10.5f);
-                    r.AutoItem().Text($"Rs. {netBalance:N0}").Bold().FontSize(11.5f);
+                    r.RelativeItem().Text(_header.WithoutBalance ? "CURRENT BILL:" : "NET PAYABLE:").Bold().FontSize(10.5f);
+                    r.AutoItem().Text($"Rs. {(_header.WithoutBalance ? totalBill : netBalance):N0}").Bold().FontSize(11.5f);
                 });
 
                 col.Item().PaddingVertical(2).LineHorizontal(1f).LineColor(Colors.Black);

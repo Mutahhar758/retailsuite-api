@@ -9,4 +9,5 @@ public class CustomerBillFilter
     public string? Layout { get; set; } // "A4" or "Thermal" - if null, resolves from tenant Bill.DefaultFormat
     public bool? QrEnabled { get; set; }
     public bool? IsWandaLayout { get; set; }
+    public bool WithoutBalance { get; set; }
 }

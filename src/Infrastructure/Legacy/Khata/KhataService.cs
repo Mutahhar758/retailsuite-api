@@ -281,7 +281,7 @@ internal class KhataService : IKhataService
                 .AsNoTracking()
                 .Where(x => (x.DrAccountId == accountId || x.CrAccountId == accountId)
                     && (x.VType == "Op" || x.VDate < fromDate.Value))
-                .Select(x => x.DrAccountId == accountId ? x.Amount : -x.Amount)
+                .Select(x => (x.DrAccountId == accountId ? x.Amount : 0m) - (x.CrAccountId == accountId ? x.Amount : 0m))
                 .SumAsync(cancellationToken);
         }
         else
@@ -290,7 +290,7 @@ internal class KhataService : IKhataService
                 .AsNoTracking()
                 .Where(x => (x.DrAccountId == accountId || x.CrAccountId == accountId)
                     && x.VType == "Op")
-                .Select(x => x.DrAccountId == accountId ? x.Amount : -x.Amount)
+                .Select(x => (x.DrAccountId == accountId ? x.Amount : 0m) - (x.CrAccountId == accountId ? x.Amount : 0m))
                 .SumAsync(cancellationToken);
         }
 

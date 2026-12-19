@@ -10,4 +10,5 @@ public class CustomerBillBatchFilter
     public bool? QrEnabled { get; set; }
     public bool OnlyWithActivity { get; set; } = true;
     public bool? IsWandaLayout { get; set; }
+    public bool WithoutBalance { get; set; }
 }
