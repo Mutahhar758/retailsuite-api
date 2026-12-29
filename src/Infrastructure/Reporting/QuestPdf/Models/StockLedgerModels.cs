@@ -33,4 +33,5 @@ public class StockLedgerHeader
     public string? ClosingBalanceDisplay { get; set; }
     public bool ShowCostPrice { get; set; } = false;
     public DateTime GeneratedAt { get; set; } = DateTime.Now;
+    public string? BaseUrl { get; set; }
 }

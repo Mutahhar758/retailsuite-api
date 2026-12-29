@@ -11,4 +11,5 @@ public class CustomerBillBatchFilter
     public bool OnlyWithActivity { get; set; } = true;
     public bool? IsWandaLayout { get; set; }
     public bool WithoutBalance { get; set; }
+    public string? BaseUrl { get; set; }
 }

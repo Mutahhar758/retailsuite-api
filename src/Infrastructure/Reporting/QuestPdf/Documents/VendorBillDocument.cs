@@ -348,7 +348,20 @@ public class VendorBillDocument : IDocument
 
                         table.Cell().Element(BodyCell).AlignCenter().Text(sr.ToString()).FontSize(7.5f);
                         table.Cell().Element(BodyCell).Text($"{line.Date:dd-MMM-yyyy}").FontSize(7.5f);
-                        table.Cell().Element(BodyCell).Text(line.VNo).FontSize(7.5f).SemiBold();
+                        var voucherLink = VoucherLinkHelper.GetVoucherWebRoute(line.VNo, _header?.BaseUrl);
+                        if (!string.IsNullOrEmpty(voucherLink))
+                        {
+                            table.Cell().Element(BodyCell)
+                                .Hyperlink(voucherLink)
+                                .Text(line.VNo)
+                                .FontSize(7.5f)
+                                .SemiBold()
+                                .FontColor(Colors.Blue.Darken2);
+                        }
+                        else
+                        {
+                            table.Cell().Element(BodyCell).Text(line.VNo).FontSize(7.5f).SemiBold();
+                        }
                         table.Cell().Element(BodyCell).Text(t =>
                         {
                             t.Span(line.Item).FontSize(8f).SemiBold();

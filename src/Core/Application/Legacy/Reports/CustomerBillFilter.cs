@@ -10,4 +10,5 @@ public class CustomerBillFilter
     public bool? QrEnabled { get; set; }
     public bool? IsWandaLayout { get; set; }
     public bool WithoutBalance { get; set; }
+    public string? BaseUrl { get; set; }
 }

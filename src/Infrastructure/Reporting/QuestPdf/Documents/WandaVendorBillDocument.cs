@@ -158,7 +158,20 @@ public class WandaVendorBillDocument : IDocument
                             decimal bagRate = line.SecRate ?? (line.QtyInPack.HasValue && line.QtyInPack.Value > 0 ? line.Rate * line.QtyInPack.Value : (bagQty > 0 ? Math.Round(Math.Abs(line.Amount) / bagQty) : 0));
 
                             table.Cell().Element(WandaBodyCell).AlignCenter().Text($"{line.Date:dd/MM/yy}").FontSize(7.5f);
-                            table.Cell().Element(WandaBodyCell).AlignCenter().Text(line.VNo).FontSize(7.5f);
+                            var voucherLink = VoucherLinkHelper.GetVoucherWebRoute(line.VNo, _header?.BaseUrl);
+                            if (!string.IsNullOrEmpty(voucherLink))
+                            {
+                                table.Cell().Element(WandaBodyCell).AlignCenter()
+                                    .Hyperlink(voucherLink)
+                                    .Text(line.VNo)
+                                    .FontSize(7.5f)
+                                    .SemiBold()
+                                    .FontColor(Colors.Blue.Darken2);
+                            }
+                            else
+                            {
+                                table.Cell().Element(WandaBodyCell).AlignCenter().Text(line.VNo).FontSize(7.5f);
+                            }
                             table.Cell().Element(WandaBodyCell).AlignLeft().Text(line.Item).SemiBold().FontSize(8f);
                             table.Cell().Element(WandaBodyCell).AlignRight().Text(line.Qty.ToString("#,##0")).FontSize(8f);
                             table.Cell().Element(WandaBodyCell).AlignRight().Text(bagQty > 0 ? bagQty.ToString("#,##0") : "-").FontSize(8f);

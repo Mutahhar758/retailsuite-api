@@ -392,7 +392,20 @@ public class CustomerBillDocument : IDocument
 
                         table.Cell().Element(c => BodyCell(c, bg)).AlignCenter().Text((i + 1).ToString()).FontSize(7.5f).FontColor(Colors.Grey.Darken1);
                         table.Cell().Element(c => BodyCell(c, bg)).Text($"{line.Date:dd-MMM-yyyy}").FontSize(7.5f);
-                        table.Cell().Element(c => BodyCell(c, bg)).Text(line.VNo).FontSize(7.5f).FontColor(Colors.Grey.Darken2);
+                        var voucherLink = VoucherLinkHelper.GetVoucherWebRoute(line.VNo, _header?.BaseUrl);
+                        if (!string.IsNullOrEmpty(voucherLink))
+                        {
+                            table.Cell().Element(c => BodyCell(c, bg))
+                                .Hyperlink(voucherLink)
+                                .Text(line.VNo)
+                                .FontSize(7.5f)
+                                .SemiBold()
+                                .FontColor(Colors.Blue.Darken2);
+                        }
+                        else
+                        {
+                            table.Cell().Element(c => BodyCell(c, bg)).Text(line.VNo).FontSize(7.5f).FontColor(Colors.Grey.Darken2);
+                        }
                         table.Cell().Element(c => BodyCell(c, bg)).Column(itemCol =>
                         {
                             itemCol.Item().Text(line.Item).SemiBold();

@@ -265,7 +265,8 @@ internal partial class ReportService
             TotalOutDisplay = FormatWandaDefaultUnitQty(totalOut, wandaUnitTitle),
             ClosingBalanceDisplay = FormatWandaDefaultUnitQty(runningBalance, wandaUnitTitle),
             ShowCostPrice = filter.ShowCostPrice,
-            GeneratedAt = DateTime.Now
+            GeneratedAt = DateTime.Now,
+            BaseUrl = filter.BaseUrl
         };
 
         var document = new WandaStockLedgerDocument(header, items);

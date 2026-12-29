@@ -32,7 +32,7 @@ public class ReportsController : VersionNeutralApiController
         [FromQuery] AccountStatementFilter filter,
         CancellationToken cancellationToken)
     {
-        ResolveBaseUrl(filter);
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetAccountStatementPdfAsync(filter, cancellationToken);
         string fileName = $"AccountStatement_{filter.Account}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -57,7 +57,7 @@ public class ReportsController : VersionNeutralApiController
         [FromQuery] AccountStatementFilter filter,
         CancellationToken cancellationToken)
     {
-        ResolveBaseUrl(filter);
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetAccountStatementWithDuePdfAsync(filter, cancellationToken);
         string fileName = $"AccountStatementWithDue_{filter.Account}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -130,6 +130,7 @@ public class ReportsController : VersionNeutralApiController
         [FromQuery] StockLedgerFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetStockLedgerPdfAsync(filter, cancellationToken);
         string fileName = $"StockLedger_{filter.FkItem}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -324,6 +325,7 @@ public class ReportsController : VersionNeutralApiController
         [FromQuery] CustomerBillFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetCustomerBillPdfAsync(filter, cancellationToken);
         string fileName = $"CustomerBill_{filter.Account}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -337,6 +339,7 @@ public class ReportsController : VersionNeutralApiController
         [FromBody] CustomerBillBatchFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetCustomerBillBatchPdfAsync(filter, cancellationToken);
         string fileName = $"CustomerBillBatch_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -361,6 +364,7 @@ public class ReportsController : VersionNeutralApiController
         [FromQuery] CustomerBillFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetWandaCustomerBillPdfAsync(filter, cancellationToken);
         string fileName = $"WandaCustomerBill_{filter.Account}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -374,6 +378,7 @@ public class ReportsController : VersionNeutralApiController
         [FromBody] CustomerBillBatchFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetWandaCustomerBillBatchPdfAsync(filter, cancellationToken);
         string fileName = $"WandaCustomerBillBatch_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -398,6 +403,7 @@ public class ReportsController : VersionNeutralApiController
         [FromQuery] VendorBillFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetVendorBillPdfAsync(filter, cancellationToken);
         string fileName = $"VendorBill_{filter.Account}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -411,6 +417,7 @@ public class ReportsController : VersionNeutralApiController
         [FromBody] VendorBillBatchFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetVendorBillBatchPdfAsync(filter, cancellationToken);
         string fileName = $"VendorBillBatch_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -435,6 +442,7 @@ public class ReportsController : VersionNeutralApiController
         [FromQuery] VendorBillFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetWandaVendorBillPdfAsync(filter, cancellationToken);
         string fileName = $"WandaVendorBill_{filter.Account}_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -448,6 +456,7 @@ public class ReportsController : VersionNeutralApiController
         [FromBody] VendorBillBatchFilter filter,
         CancellationToken cancellationToken)
     {
+        filter.BaseUrl = ResolveBaseUrl(filter.BaseUrl);
         var pdfBytes = await _reportService.GetWandaVendorBillBatchPdfAsync(filter, cancellationToken);
         string fileName = $"WandaVendorBillBatch_{filter.FromDate:yyyyMMdd}_{filter.ToDate:yyyyMMdd}.pdf";
         Response.Headers.Append("Content-Disposition", $"inline; filename=\"{fileName}\"");
@@ -617,16 +626,18 @@ public class ReportsController : VersionNeutralApiController
         return File(pdfBytes, "application/pdf", fileName);
     }
 
-    private void ResolveBaseUrl(AccountStatementFilter filter)
+    private string? ResolveBaseUrl(string? currentBaseUrl)
     {
-        if (string.IsNullOrWhiteSpace(filter.BaseUrl))
+        if (!string.IsNullOrWhiteSpace(currentBaseUrl))
+            return currentBaseUrl;
+
+        string? origin = Request.Headers["Origin"].FirstOrDefault() ?? Request.Headers["Referer"].FirstOrDefault();
+        if (!string.IsNullOrWhiteSpace(origin) && Uri.TryCreate(origin, UriKind.Absolute, out var uri))
         {
-            string? origin = Request.Headers["Origin"].FirstOrDefault() ?? Request.Headers["Referer"].FirstOrDefault();
-            if (!string.IsNullOrWhiteSpace(origin) && Uri.TryCreate(origin, UriKind.Absolute, out var uri))
-            {
-                filter.BaseUrl = "$($uri.Scheme)://$($uri.Authority)";
-            }
+            return $"{uri.Scheme}://{uri.Authority}";
         }
+
+        return null;
     }
 
 }

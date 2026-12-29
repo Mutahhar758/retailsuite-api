@@ -974,7 +974,8 @@ internal partial class ReportService : IReportService
             TotalOutDisplay = ItemUnitDisplayHelper.FormatQtyWithUnitText(totalOut, primaryUnitId, fallbackUnitTitle, itemAdditionalUnits, subUnits),
             ClosingBalanceDisplay = ItemUnitDisplayHelper.FormatQtyWithUnitText(runningBalance, primaryUnitId, fallbackUnitTitle, itemAdditionalUnits, subUnits),
             ShowCostPrice = filter.ShowCostPrice,
-            GeneratedAt = DateTime.Now
+            GeneratedAt = DateTime.Now,
+            BaseUrl = filter.BaseUrl
         };
 
         var document = new StockLedgerDocument(header, items);
@@ -1814,6 +1815,7 @@ internal partial class ReportService : IReportService
             IsWandaLayout = false,
             EnableCarriage = enableCarriage,
             ThankyouLine = thankYou,
+            BaseUrl = filter.BaseUrl,
             QrPayment = new QrPaymentInfo
             {
                 IsEnabled = qrEnabled,
@@ -1928,6 +1930,7 @@ internal partial class ReportService : IReportService
                     Layout = layout,
                     IsWandaLayout = false,
                     ThankyouLine = thankYou,
+                    BaseUrl = filter.BaseUrl,
                     QrPayment = new QrPaymentInfo
                     {
                         IsEnabled = qrEnabled,
@@ -2376,6 +2379,7 @@ internal partial class ReportService : IReportService
             EnableCarriage = enableCarriage,
             WithoutBalance = filter.WithoutBalance,
             ThankyouLine = thankYou,
+            BaseUrl = filter.BaseUrl,
             QrPayment = new QrPaymentInfo
             {
                 IsEnabled = qrEnabled,
@@ -2492,6 +2496,7 @@ internal partial class ReportService : IReportService
                     IsWandaLayout = true,
                     WithoutBalance = filter.WithoutBalance,
                     ThankyouLine = thankYou,
+                    BaseUrl = filter.BaseUrl,
                     QrPayment = new QrPaymentInfo
                     {
                         IsEnabled = qrEnabled,
@@ -2744,7 +2749,8 @@ internal partial class ReportService : IReportService
             TotalBilling = billResponse.Summary.TotalPurchases,
             Payment = billResponse.Summary.Payment,
             ClosingBalance = billResponse.Summary.Balance,
-            Layout = layout
+            Layout = layout,
+            BaseUrl = filter.BaseUrl
         };
 
         var doc = new VendorBillDocument(header, billResponse.Lines);
@@ -2822,7 +2828,8 @@ internal partial class ReportService : IReportService
                     TotalBilling = billResponse.Summary.TotalPurchases,
                     Payment = billResponse.Summary.Payment,
                     ClosingBalance = billResponse.Summary.Balance,
-                    Layout = layout
+                    Layout = layout,
+                    BaseUrl = filter.BaseUrl
                 };
 
                 batchList.Add((header, billResponse.Lines));
@@ -3148,7 +3155,8 @@ internal partial class ReportService : IReportService
             ClosingBalance = billResponse.Summary.Balance,
             Layout = layout,
             IsWandaLayout = true,
-            WithoutBalance = filter.WithoutBalance
+            WithoutBalance = filter.WithoutBalance,
+            BaseUrl = filter.BaseUrl
         };
 
         var doc = new WandaVendorBillDocument(header, billResponse.Lines);
@@ -3232,7 +3240,8 @@ internal partial class ReportService : IReportService
                     ClosingBalance = billResponse.Summary.Balance,
                     Layout = layout,
                     IsWandaLayout = true,
-                    WithoutBalance = filter.WithoutBalance
+                    WithoutBalance = filter.WithoutBalance,
+                    BaseUrl = filter.BaseUrl
                 };
 
                 batchList.Add((header, billResponse.Lines));
