@@ -79,7 +79,11 @@ internal static class Startup
         };
     }
 
-    internal static string ConfigureNpgsqlConnectionString(string connectionString, int defaultMaxPoolSize = 15, int defaultIdleLifetimeSeconds = 60)
+    internal static string ConfigureNpgsqlConnectionString(
+        string connectionString,
+        int defaultMaxPoolSize = 15,
+        int defaultIdleLifetimeSeconds = 60,
+        string defaultApplicationName = "RetailSuite")
     {
         var builder = new NpgsqlConnectionStringBuilder(connectionString);
 
@@ -96,6 +100,11 @@ internal static class Startup
         if (!HasConnectionStringKey(connectionString, "ConnectionPruningInterval", "Connection Pruning Interval"))
         {
             builder.ConnectionPruningInterval = 10;
+        }
+
+        if (!HasConnectionStringKey(connectionString, "ApplicationName", "Application Name"))
+        {
+            builder.ApplicationName = defaultApplicationName;
         }
 
         return builder.ConnectionString;

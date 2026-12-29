@@ -44,7 +44,8 @@ internal static class Startup
                 var hangfireConnectionString = Persistence.Startup.ConfigureNpgsqlConnectionString(
                     connectionString,
                     defaultMaxPoolSize: 8,
-                    defaultIdleLifetimeSeconds: 60);
+                    defaultIdleLifetimeSeconds: 60,
+                    defaultApplicationName: "RetailSuite-Hangfire");
                 configuration.UsePostgreSqlStorage(c => c.UseNpgsqlConnection(hangfireConnectionString));
             }
             else
