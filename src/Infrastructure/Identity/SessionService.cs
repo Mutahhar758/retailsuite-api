@@ -40,6 +40,8 @@ public class SessionService : ISessionService
             async () => await _userSessionRepository.GetAll()
                             .AsNoTracking()
                             .Where(us => us.Token == token)
+                            .OrderByDescending(us => us.ExpiryDate)
+                            .ThenByDescending(us => us.CreatedOn)
                             .FirstOrDefaultAsync());
     }
 
@@ -68,6 +70,7 @@ public class SessionService : ISessionService
         };
 
         await _userSessionRepository.AddAsync(session);
+        await _cache.RemoveAsync(_cacheKey.GetCacheKey(nameof(UserSession), token));
     }
 
     public async Task<bool> VerifyTokenSessionAsync(string token)
@@ -84,13 +87,20 @@ public class SessionService : ISessionService
     public async Task LogOutSessionAsync(string token)
     {
         token = token.Replace("Bearer", string.Empty).Trim();
-        var session = await _userSessionRepository.GetAll().FirstOrDefaultAsync(x => x.Token == token);
+        var sessions = await _userSessionRepository.GetAll()
+            .Where(x => x.Token == token)
+            .ToListAsync();
 
-        if (session == null)
+        if (sessions.Count == 0)
             throw new NotFoundException(_t["Session not found"]);
 
-        session.ExpiryDate = DateTime.UtcNow;
-        await _userSessionRepository.UpdateAsync(session);
+        var now = DateTime.UtcNow;
+        foreach (var session in sessions)
+        {
+            session.ExpiryDate = now;
+        }
+
+        await _userSessionRepository.UpdateRangeAsync(sessions);
         await _cache.RemoveAsync(_cacheKey.GetCacheKey(nameof(UserSession), token));
     }
 
