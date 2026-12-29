@@ -41,7 +41,11 @@ internal static class Startup
 
             if (isPgConnection)
             {
-                configuration.UsePostgreSqlStorage(c => c.UseNpgsqlConnection(connectionString));
+                var hangfireConnectionString = Persistence.Startup.ConfigureNpgsqlConnectionString(
+                    connectionString,
+                    defaultMaxPoolSize: 8,
+                    defaultIdleLifetimeSeconds: 60);
+                configuration.UsePostgreSqlStorage(c => c.UseNpgsqlConnection(hangfireConnectionString));
             }
             else
             {
@@ -51,7 +55,9 @@ internal static class Startup
 
         services.AddHangfireServer(options =>
         {
-            options.WorkerCount = Math.Max(Environment.ProcessorCount * 2, 4);
+            // Keep worker count modest so Hangfire does not hold excessive PostgreSQL connections
+            // on a shared multi-tenant database server.
+            options.WorkerCount = 4;
         });
 
         return services;

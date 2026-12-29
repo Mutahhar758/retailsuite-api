@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using Serilog;
 
 namespace Retailer.Infrastructure.Persistence;
@@ -70,12 +71,57 @@ internal static class Startup
 
         return dbProvider.ToLowerInvariant() switch
         {
-            DbProviderKeys.Npgsql or "npgsql" or "postgres" => builder.UseNpgsql(connectionString, e =>
+            DbProviderKeys.Npgsql or "npgsql" or "postgres" => builder.UseNpgsql(ConfigureNpgsqlConnectionString(connectionString), e =>
                                  { e.MigrationsAssembly(migrationsAssembly ?? "Migrators.PostgreSQL"); e.UseVector(); }).UseSnakeCaseNamingConvention(),
             DbProviderKeys.SqlServer or "sqlserver" => builder.UseSqlServer(connectionString, e =>
                                  e.MigrationsAssembly(migrationsAssembly ?? "Migrators.MSSQL")).UseSnakeCaseNamingConvention(),
             _ => throw new InvalidOperationException($"DB Provider {dbProvider} is not supported."),
         };
+    }
+
+    internal static string ConfigureNpgsqlConnectionString(string connectionString, int defaultMaxPoolSize = 15, int defaultIdleLifetimeSeconds = 60)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(connectionString);
+
+        if (!HasConnectionStringKey(connectionString, "MaxPoolSize", "Maximum Pool Size"))
+        {
+            builder.MaxPoolSize = defaultMaxPoolSize;
+        }
+
+        if (!HasConnectionStringKey(connectionString, "ConnectionIdleLifetime", "Connection Idle Lifetime"))
+        {
+            builder.ConnectionIdleLifetime = defaultIdleLifetimeSeconds;
+        }
+
+        if (!HasConnectionStringKey(connectionString, "ConnectionPruningInterval", "Connection Pruning Interval"))
+        {
+            builder.ConnectionPruningInterval = 10;
+        }
+
+        return builder.ConnectionString;
+    }
+
+    private static bool HasConnectionStringKey(string connectionString, params string[] keys)
+    {
+        foreach (var segment in connectionString.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var eqIndex = segment.IndexOf('=');
+            if (eqIndex <= 0)
+            {
+                continue;
+            }
+
+            var key = segment[..eqIndex].Trim();
+            foreach (var candidate in keys)
+            {
+                if (string.Equals(key, candidate, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static IServiceCollection AddRepositories(this IServiceCollection services)
